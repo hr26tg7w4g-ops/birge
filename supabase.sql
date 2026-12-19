@@ -1,0 +1,125 @@
+-- Birge: база данных для Supabase (бесплатный тариф)
+-- Вставьте весь файл в Supabase → SQL Editor → New query → Run. Запускать один раз.
+
+-- Администраторы (модерация). Себя добавите в конце файла.
+create table if not exists public.admins (
+  user_id uuid primary key references auth.users on delete cascade
+);
+alter table public.admins enable row level security;
+
+create or replace function public.is_admin() returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists(select 1 from public.admins where user_id = auth.uid());
+$$;
+
+-- События (и заявки на проверку: status = 'pending')
+create table if not exists public.events (
+  id uuid primary key default gen_random_uuid(),
+  owner uuid default auth.uid() references auth.users on delete set null,
+  status text not null default 'pending' check (status in ('pending','approved','rejected')),
+  title text not null check (char_length(title) <= 80),
+  kind text not null check (kind in ('vol','fun')),
+  topic text not null,
+  city text not null,
+  date date not null,
+  start_time text not null,
+  place text not null,
+  descr text not null check (char_length(descr) <= 1000),
+  org text not null,
+  contact text not null,
+  need int not null default 0,
+  cap int not null default 0,
+  q text default '',
+  plan text not null default 'once' check (plan in ('once','sub')),
+  poster text default '',
+  vol jsonb,
+  created_at timestamptz not null default now()
+);
+alter table public.events enable row level security;
+
+drop policy if exists "events read" on public.events;
+create policy "events read" on public.events for select
+  using (status = 'approved' or owner = auth.uid() or public.is_admin());
+
+drop policy if exists "events submit" on public.events;
+create policy "events submit" on public.events for insert to authenticated
+  with check (owner = auth.uid() and (status = 'pending' or public.is_admin()));
+
+drop policy if exists "events moderate" on public.events;
+create policy "events moderate" on public.events for update to authenticated
+  using (public.is_admin()) with check (public.is_admin());
+
+drop policy if exists "events delete" on public.events;
+create policy "events delete" on public.events for delete to authenticated
+  using (public.is_admin());
+
+-- Регистрации: одна на человека на каждое событие
+create table if not exists public.regs (
+  id uuid primary key default gen_random_uuid(),
+  event_id uuid not null references public.events on delete cascade,
+  user_id uuid not null default auth.uid() references auth.users on delete cascade,
+  name text not null,
+  contact text not null,
+  age int,
+  exp text default '',
+  ans text default '',
+  code text not null,
+  created_at timestamptz not null default now(),
+  unique (event_id, user_id)
+);
+alter table public.regs enable row level security;
+
+-- Видят: сам участник, организатор этого события, администраторы
+drop policy if exists "regs read" on public.regs;
+create policy "regs read" on public.regs for select to authenticated
+  using (user_id = auth.uid() or public.is_admin()
+    or exists(select 1 from public.events e where e.id = event_id and e.owner = auth.uid()));
+
+drop policy if exists "regs add" on public.regs;
+create policy "regs add" on public.regs for insert to authenticated
+  with check (user_id = auth.uid()
+    and exists(select 1 from public.events e where e.id = event_id and e.status = 'approved'));
+
+drop policy if exists "regs cancel" on public.regs;
+create policy "regs cancel" on public.regs for delete to authenticated
+  using (user_id = auth.uid() or public.is_admin());
+
+-- Сколько человек записалось (без личных данных) — видно всем
+create or replace function public.reg_counts()
+returns table(event_id uuid, n bigint)
+language sql stable security definer set search_path = public as $$
+  select r.event_id, count(*) from public.regs r
+  join public.events e on e.id = r.event_id and e.status = 'approved'
+  group by r.event_id;
+$$;
+grant execute on function public.reg_counts() to anon, authenticated;
+grant execute on function public.is_admin() to anon, authenticated;
+
+-- Постеры: публичное хранилище, загружать могут вошедшие пользователи в свою папку
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('posters', 'posters', true, 3145728, array['image/jpeg','image/png','image/webp'])
+on conflict (id) do nothing;
+
+drop policy if exists "posters upload" on storage.objects;
+create policy "posters upload" on storage.objects for insert to authenticated
+  with check (bucket_id = 'posters' and (storage.foldername(name))[1] = auth.uid()::text);
+
+-- Примеры событий, чтобы календарь не был пустым. Удалите, когда появятся настоящие:
+-- delete from public.events where contact = 'пример';
+insert into public.events (owner,status,title,kind,topic,city,date,start_time,place,descr,org,contact,need,vol)
+select null,'approved',*
+from (values
+ ('Уборка парка Навои','vol','Экология','Ош',current_date+3,'10:00','Парк им. Навои, центральный вход','Собираем мусор вдоль арыков и аллей.','Echo Osh','пример',20,
+   '{"age":14,"crit":"От 14 лет\nГотовность работать на улице 3 часа","tasks":"Сбор и сортировка мусора","bring":"Удобная обувь, вода","perks":["Сертификат","Питание"]}'::jsonb),
+ ('Помощь приюту для животных','vol','Животные','Бишкек',current_date+4,'12:00','Приют для животных','Выгул собак, уборка вольеров, разбор корма.','Волонтёры приюта','пример',8,
+   '{"age":16,"crit":"От 16 лет\nНе боитесь крупных собак","tasks":"Выгул, уборка, кормление","bring":"Одежда, которую не жалко","perks":["Волонтёрские часы"]}'::jsonb),
+ ('Вечер настольных игр','fun','Культура','Каракол',current_date+2,'18:00','Молодёжный центр','Мафия, Каркассон, Codenames. Приходите с друзьями.','Клуб настольных игр','пример',0,null),
+ ('Английский разговорный клуб','fun','Образование','Бишкек',current_date+5,'17:00','Городская библиотека','Говорим на английском в маленьких группах, уровень от A2.','Speak Club','пример',0,null),
+ ('Хакатон для школьников','vol','IT','Ош',current_date+12,'09:00','IT-хаб','Нужны менторы для команд 14–17 лет.','IT-сообщество Оша','пример',6,
+   '{"age":18,"crit":"От 18 лет\nОпыт программирования от 1 года","tasks":"Помогать командам с идеями и кодом","bring":"Ноутбук","perks":["Рекомендательное письмо","Питание"]}'::jsonb)
+) as t(title,kind,topic,city,date,start_time,place,descr,org,contact,need,vol)
+where not exists (select 1 from public.events where contact = 'пример');
+
+-- СДЕЛАТЬ СЕБЯ АДМИНОМ (после того как зарегистрируетесь на сайте).
+-- Впишите свою почту и запустите только эту строку:
+-- insert into public.admins (user_id) select id from auth.users where email = 'ваша@почта.com';

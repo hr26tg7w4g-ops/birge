@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Birge</title>
+<meta name="claude:search" content="Birge — ивент-календарь молодёжных событий Кыргызстана: волонтёрство и досуг по датам и городам, с постерами. Можно искать события, регистрироваться на каждое с личным кодом, смотреть свои записи в личном календаре и предлагать свой ивент разово или по подписке, а команда проверяет его вручную. Отдельный блок для волонтёров с критериями, задачами и бонусами. Тёмно-бирюзовый сайт с оранжевыми и коралловыми кругами и анимациями.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--deep:#0b4f4a;--teal:#15796d;--or:#f2a33a;--co:#e85f4c;
+--bg:light-dark(#ffffff,#0a1a18);--soft:light-dark(#e8f3f0,#12302c);--card:light-dark(#ffffff,#163733);
+--ink:light-dark(#14211f,#e9f3f1);--mut:light-dark(#5d7570,#9cb8b2);--line:light-dark(#d3e6e1,#24504a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Lato,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.08;margin:0;font-weight:900}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+img{max-width:100%;display:block}
+:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+.band{padding-block:clamp(28px,4vw,64px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.sec-h{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.sec-h h2{font-size:clamp(26px,3.5vw,40px)}
+.sec-h p{margin:6px 0 0;color:var(--mut);max-width:60ch}
+/* header */
+header{background:var(--deep);color:#fff;position:sticky;top:0;z-index:20}
+header .wrap{display:flex;align-items:center;gap:12px;padding:10px max(5vw,16px);flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font-weight:900;font-size:26px;color:#fff;text-decoration:none;margin-right:auto}
+nav{display:flex;gap:2px;flex-wrap:wrap}
+nav a{color:#d9efe9;text-decoration:none;padding:10px 11px;border-radius:10px;font-weight:700;position:relative}
+nav a:hover{background:#ffffff1a}
+nav a b{display:inline-flex;min-width:20px;height:20px;border-radius:10px;background:var(--or);color:#1c1408;font-size:12px;align-items:center;justify-content:center;padding:0 5px;margin-left:4px}
+@media(max-width:760px){header{position:static}nav{order:3;width:100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}nav a{flex:none}.logo{font-size:22px}}
+.btn{border:0;border-radius:12px;padding:11px 18px;font-weight:900;min-height:44px;background:var(--or);color:#1c1408;transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 6px 16px #0003}
+.btn:disabled{opacity:.5;transform:none;box-shadow:none;cursor:default}
+.btn.g{background:var(--teal);color:#fff}
+.btn.o{background:transparent;border:2px solid var(--line);color:var(--ink)}
+.btn.r{background:var(--co);color:#fff}
+/* hero */
+.hero{background:var(--deep);color:#fff;position:relative;overflow:hidden}
+.hero .wrap{position:relative;z-index:1}
+.hero h1{font-size:clamp(32px,5vw,52px);max-width:15ch}
+.hero p{color:#cfe6e0;max-width:56ch;margin:12px 0 0;font-size:17px}
+.blob{position:absolute;border-radius:50%;pointer-events:none;opacity:.9}
+.b1{width:220px;height:220px;background:var(--or);right:12%;top:-40px}
+.b2{width:200px;height:200px;background:var(--co);right:2%;top:60px;opacity:.8}
+.b3{width:240px;height:240px;background:var(--teal);right:8%;top:140px;opacity:.85}
+@media(max-width:760px){.b1{width:120px;height:120px;right:-20px;top:-30px}.b2,.b3{display:none}}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}
+.search{flex:1 1 280px;display:flex;align-items:center;gap:8px;background:#fff;color:#14211f;border-radius:14px;padding:0 14px}
+.search input{border:0;background:transparent;font-size:16px;flex:1;min-height:48px;outline:0;color:#14211f}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:0;border-radius:999px;padding:10px 18px;min-height:44px;font-weight:700;background:#ffffff1f;color:#fff;transition:background .2s}
+.chip[aria-pressed=true]{background:var(--or);color:#1c1408}
+.tools select{border:0;border-radius:14px;min-height:48px;padding:0 14px;background:#ffffff1f;color:#fff;font-size:16px}
+.tools select option{color:#14211f}
+.kpis{display:flex;gap:28px;flex-wrap:wrap;margin-top:26px}
+.kpis div b{display:block;font-size:clamp(30px,4vw,42px);line-height:1;color:var(--or)}
+.kpis div span{color:#cfe6e0;font-size:15px}
+/* layout */
+.main{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:900px){.main{grid-template-columns:minmax(0,1fr)}}
+.cal{background:var(--soft);border-radius:20px;padding:16px;position:sticky;top:84px}
+@media(max-width:900px){.cal{position:static}.day{aspect-ratio:auto;height:46px}}
+.cal .hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.cal .hd b{font-size:18px}
+.nb{border:0;background:var(--card);width:44px;height:44px;border-radius:12px;font-size:20px;font-weight:900}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
+.grid .wd{font-size:13px;color:var(--mut);padding:4px 0;font-weight:700}
+.day{border:0;background:transparent;border-radius:10px;aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-weight:700;font-size:15px;padding:0;transition:transform .15s,background .2s}
+.day:hover{transform:scale(1.08)}
+.day.has{background:var(--card)}
+.day.out{opacity:.3}
+.day.today{box-shadow:inset 0 0 0 2px var(--teal)}
+.day.sel{background:var(--deep);color:#fff}
+.dots{display:flex;gap:3px;height:6px}
+.dots i{width:6px;height:6px;border-radius:50%}
+.vol{background:var(--teal)}.fun{background:var(--or)}.mine{background:var(--co)}
+.legend{display:flex;gap:14px;font-size:14px;color:var(--mut);margin-top:12px;flex-wrap:wrap}
+.legend span{display:flex;align-items:center;gap:6px}.legend i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.lhd{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.lhd h2{font-size:clamp(24px,3vw,32px)}
+.reset{border:0;background:none;color:var(--teal);font-weight:900;padding:10px 0;min-height:44px}
+/* event cards */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.ev{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;transition:transform .2s,box-shadow .2s,border-color .2s}
+.ev:hover{transform:translateY(-4px);box-shadow:0 14px 30px #0b4f4a2e;border-color:var(--teal)}
+.ev.in{animation:up .5s backwards}
+@keyframes up{from{opacity:0;transform:translateY(18px)}}
+.pos{position:relative;aspect-ratio:16/10;overflow:hidden;background:var(--deep)}
+.pos img{width:100%;height:100%;object-fit:cover;transition:transform .4s}
+.ev:hover .pos img,.ev:hover .art i{transform:scale(1.06)}
+.art{position:absolute;inset:0;overflow:hidden}
+.art i{position:absolute;border-radius:50%;transition:transform .5s}
+.art span{position:absolute;left:14px;bottom:12px;color:#fff;font-weight:900;font-size:20px;line-height:1.1;max-width:80%;text-shadow:0 1px 8px #0005}
+.badge{position:absolute;top:10px;left:10px;background:#fff;color:#14211f;border-radius:12px;padding:6px 10px;text-align:center;line-height:1;box-shadow:0 4px 12px #0003}
+.badge b{display:block;font-size:22px}.badge small{font-size:12px;font-weight:700;color:#5d7570}
+.kind{position:absolute;top:10px;right:10px;border-radius:999px;padding:4px 10px;font-size:13px;font-weight:900}
+.kind.vol{color:#fff}.kind.fun{color:#1c1408}
+.mineflag{position:absolute;bottom:10px;right:10px;background:var(--co);color:#fff;border-radius:999px;padding:4px 10px;font-size:13px;font-weight:900}
+.evb{padding:14px;display:flex;flex-direction:column;gap:6px;flex:1}
+.evb h3{font-size:18px}
+.meta{color:var(--mut);font-size:15px}
+.bar{height:8px;border-radius:4px;background:var(--soft);overflow:hidden;margin-top:auto}
+.bar i{display:block;height:100%;background:var(--teal);border-radius:4px;width:0;transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.barl{font-size:13px;color:var(--mut);display:flex;justify-content:space-between}
+.empty{background:var(--soft);border-radius:20px;padding:32px;text-align:center;color:var(--mut)}
+.empty b{display:block;color:var(--ink);font-size:20px;margin-bottom:6px}
+.note{font-size:13px;color:var(--mut);margin-top:10px}
+/* my */
+.my{background:var(--soft)}
+.my .cal{background:var(--card);position:static}
+.tickets{display:grid;gap:12px}
+.tk{display:grid;grid-template-columns:96px minmax(0,1fr) auto;gap:14px;align-items:center;background:var(--card);border-radius:18px;padding:10px;position:relative;cursor:pointer;transition:transform .2s}
+.tk:hover{transform:translateX(4px)}
+.tk.past{opacity:.55}
+.tk .pos{aspect-ratio:1;border-radius:12px}
+.tk .art span{font-size:13px;left:8px;bottom:6px}
+.code{font-family:ui-monospace,Consolas,monospace;font-weight:700;background:var(--soft);border-radius:8px;padding:4px 8px;font-size:14px;display:inline-block;margin-top:4px}
+.tk a{color:var(--teal);font-weight:900;font-size:14px;text-decoration:none;padding:10px 4px;white-space:nowrap}
+@media(max-width:560px){.tk{grid-template-columns:72px minmax(0,1fr)}.tk a{grid-column:2;padding:4px 0}}
+/* plans */
+.plans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media(max-width:700px){.plans{grid-template-columns:minmax(0,1fr)}}
+.plan{border-radius:22px;padding:24px;background:var(--soft);display:flex;flex-direction:column;gap:12px;position:relative;overflow:hidden}
+.plan.sub{background:var(--deep);color:#fff}
+.plan h3{font-size:26px}
+.plan .pr{font-size:15px;color:var(--mut)}.plan.sub .pr{color:#cfe6e0}
+.plan ul{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+.plan li{padding-left:28px;position:relative}
+.plan li::before{content:"";position:absolute;left:0;top:4px;width:18px;height:18px;border-radius:50%;background:var(--teal) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='4'%3E%3Cpath d='m5 12 5 5 9-10'/%3E%3C/svg%3E") center/12px no-repeat}
+.plan.sub li::before{background-color:var(--or)}
+.plan .tagx{position:absolute;top:18px;right:18px;background:var(--or);color:#1c1408;border-radius:999px;padding:4px 12px;font-weight:900;font-size:13px}
+.plan .btn{margin-top:auto;align-self:flex-start}
+/* mod */
+.mod{background:var(--bg)}
+.tabs{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.tabs button{border:2px solid var(--line);background:var(--card);border-radius:999px;padding:8px 16px;min-height:44px;font-weight:900}
+.tabs button[aria-pressed=true]{background:var(--deep);color:#fff;border-color:var(--deep)}
+.si{background:var(--soft);border-radius:18px;padding:16px;margin-top:12px;display:grid;grid-template-columns:140px minmax(0,1fr);gap:16px}
+@media(max-width:560px){.si{grid-template-columns:minmax(0,1fr)}}
+.si .pos{border-radius:12px}
+.si .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.pill{display:inline-block;font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--card);margin:2px 4px 2px 0}
+.rlist{width:100%;border-collapse:collapse;margin-top:10px;font-size:15px}
+.rlist th,.rlist td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.rlist th{color:var(--mut);font-size:13px}
+/* how/about */
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+@media(max-width:760px){.steps{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.steps div{background:var(--soft);border-radius:18px;padding:18px}
+.steps b{display:flex;width:44px;height:44px;border-radius:50%;background:var(--teal);color:#fff;align-items:center;justify-content:center;font-size:20px;margin-bottom:12px}
+.steps div:last-child b{background:var(--or);color:#1c1408}
+.steps h3{font-size:19px;margin-bottom:6px}.steps p{margin:0;color:var(--mut)}
+.about{background:var(--deep);color:#fff}
+.ab{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:center}
+@media(max-width:760px){.ab{grid-template-columns:minmax(0,1fr)}}
+.about .big{font-size:clamp(48px,8vw,96px);font-weight:900;line-height:1}
+.about .big small{display:block;font-size:20px;color:var(--or);font-weight:700;margin-top:10px}
+.about p{color:#cfe6e0}
+.team{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.team span{display:flex;align-items:center;gap:8px;background:#ffffff14;border-radius:999px;padding:6px 14px 6px 6px;font-weight:700}
+.team i{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:900}
+footer{background:#07322f;color:#a9cbc4;padding:20px max(5vw,16px);font-size:14px}
+/* dialogs */
+dialog{border:0;border-radius:22px;padding:0;width:min(680px,calc(100vw - 24px));max-height:calc(100dvh - 24px);background:var(--bg);color:var(--ink);overflow:auto}
+dialog[open]{animation:pop .3s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes pop{from{opacity:0;transform:translateY(20px) scale(.96)}}
+dialog::backdrop{background:#04201dcc}
+.dh{background:var(--deep);color:#fff;padding:20px 22px;display:flex;justify-content:space-between;gap:12px;align-items:flex-start;position:sticky;top:0;z-index:2}
+.dh h2{font-size:26px}
+.x{border:0;background:#ffffff1f;color:#fff;width:44px;height:44px;border-radius:12px;font-size:22px;flex:none}
+.db{padding:20px 22px}
+.dpos{aspect-ratio:16/9;position:relative;background:var(--deep)}
+.dpos img{width:100%;height:100%;object-fit:contain;background:#07322f}
+form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+form .f,form fieldset,form h3{grid-column:1/-1}
+form h3{font-size:19px;margin-top:10px}
+@media(max-width:520px){form{grid-template-columns:minmax(0,1fr)}}
+label{display:grid;gap:4px;font-weight:700;font-size:14px}
+label input,label select,label textarea{font-size:16px;font-weight:400;border:2px solid var(--line);background:var(--card);border-radius:12px;padding:10px 12px;min-height:46px;transition:border-color .2s}
+label input:focus,label select:focus,label textarea:focus{border-color:var(--teal);outline:0}
+label textarea{min-height:84px;resize:vertical}
+fieldset{border:0;padding:0;margin:0}
+.seg{display:flex;gap:8px}
+.seg button{flex:1;border:2px solid var(--line);background:var(--card);border-radius:12px;min-height:46px;font-weight:900}
+.seg button[aria-pressed=true]{border-color:var(--teal);background:var(--teal);color:#fff}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pick button{text-align:left;border:2px solid var(--line);background:var(--card);border-radius:16px;padding:14px;display:grid;gap:4px;transition:border-color .2s,transform .15s}
+.pick button b{font-size:17px}.pick button span{font-size:14px;color:var(--mut)}
+.pick button[aria-pressed=true]{border-color:var(--or);box-shadow:0 0 0 3px #f2a33a55;transform:translateY(-2px)}
+.drop{border:2px dashed var(--line);border-radius:16px;padding:16px;display:flex;gap:14px;align-items:center;cursor:pointer;transition:border-color .2s,background .2s}
+.drop.over{border-color:var(--teal);background:var(--soft)}
+.drop .pv{width:120px;aspect-ratio:16/10;border-radius:10px;background:var(--soft);overflow:hidden;flex:none;display:flex;align-items:center;justify-content:center;color:var(--mut);font-size:30px}
+.drop .pv img{width:100%;height:100%;object-fit:cover}
+.checks{display:flex;flex-wrap:wrap;gap:8px}
+.checks label{display:flex;align-items:center;gap:8px;border:2px solid var(--line);border-radius:999px;padding:6px 14px;min-height:44px;font-weight:700;cursor:pointer;background:var(--card)}
+.checks input{width:18px;height:18px;min-height:0;accent-color:var(--teal)}
+.checks label:has(input:checked){border-color:var(--teal);background:var(--soft)}
+.ck{display:flex;gap:10px;align-items:flex-start;font-weight:700}
+.ck input{width:22px;height:22px;min-height:0;margin-top:2px;accent-color:var(--teal);flex:none}
+.info{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 16px;margin:0 0 16px}
+.info dt{color:var(--mut)}.info dd{margin:0;font-weight:700}
+.vbox{background:var(--soft);border-radius:18px;padding:18px;margin:16px 0;border-left:6px solid var(--teal)}
+.vbox h3{font-size:20px;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.vbox h4{margin:12px 0 4px;font-size:15px;color:var(--teal)}
+.vbox p{margin:0;white-space:pre-line}
+.ok{background:var(--soft);border-radius:16px;padding:24px;text-align:center;position:relative;overflow:hidden}
+.ok b{display:block;font-size:22px;margin-bottom:6px}
+.ticket{background:var(--deep);color:#fff;border-radius:18px;padding:20px;margin:14px auto 0;max-width:360px;position:relative;animation:pop .5s .1s both}
+.ticket::before,.ticket::after{content:"";position:absolute;top:50%;width:24px;height:24px;border-radius:50%;background:var(--soft);transform:translateY(-50%)}
+.ticket::before{left:-12px}.ticket::after{right:-12px}
+.ticket .code{background:#ffffff1f;font-size:20px;color:var(--or)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,120px);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:700;z-index:50;transition:transform .3s cubic-bezier(.2,.9,.3,1.2)}
+.toast.on{transform:translate(-50%,0)}
+.conf{position:fixed;inset:0;pointer-events:none;z-index:60;overflow:hidden}
+.conf i{position:absolute;top:-20px;width:10px;height:14px;border-radius:3px;animation:fall 1.6s ease-in forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .7s,transform .7s}
+.reveal.vis{opacity:1;transform:none}
+@media(prefers-reduced-motion:no-preference){
+.b1{animation:fl 9s ease-in-out infinite}.b2{animation:fl 11s ease-in-out infinite reverse}.b3{animation:fl 13s ease-in-out infinite}
+@keyframes fl{50%{transform:translate(-18px,14px) scale(1.06)}}
+.hero h1,.hero p,.tools,.kpis{animation:up .7s both}.hero p{animation-delay:.1s}.tools{animation-delay:.2s}.kpis{animation-delay:.3s}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <a class="logo" href="#top"><svg width="38" height="30" viewBox="0 0 38 30" aria-hidden="true"><circle cx="11" cy="10" r="9" fill="#f2a33a"/><circle cx="26" cy="11" r="9" fill="#e85f4c" opacity=".9"/><circle cx="18" cy="20" r="9" fill="#15796d" opacity=".95"/></svg>Birge</a>
+  <nav><a href="#list">Календарь</a><a href="#my">Мой календарь<b id="myCnt" hidden></b></a><a href="#plans">Тарифы</a><a href="#how">Как это работает</a><a href="#mod" id="modLink" hidden>Модерация</a></nav>
+  <span id="who" style="color:#cfe6e0;font-size:14px;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span><button class="btn" id="authBtn" style="background:#ffffff1f;color:#fff">Войти</button><button class="btn" id="addBtn">+ Добавить ивент</button>
+</div></header>
+
+<section class="band hero" id="top">
+  <i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i>
+  <div class="wrap">
+  <h1>Все молодёжные события Кыргызстана</h1>
+  <p>Волонтёрство и досуг по датам. Без рекламы и спама: каждый пост мы проверяем вручную.</p>
+  <div class="tools">
+    <label class="search" for="q" aria-label="Поиск"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5d7570" stroke-width="2.5"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" type="search" placeholder="Найти проект или событие"></label>
+    <div class="chips" id="kinds"><button class="chip" data-k="all" aria-pressed="true">Все</button><button class="chip" data-k="vol" aria-pressed="false">Волонтёрство</button><button class="chip" data-k="fun" aria-pressed="false">Досуг</button></div>
+    <select id="city" aria-label="Город"></select>
+    <select id="topic" aria-label="Тема"></select>
+  </div>
+  <div class="kpis"><div><b id="kN">0</b><span>событий впереди</span></div><div><b id="kV">0</b><span>мест для волонтёров</span></div><div><b id="kC">0</b><span>городов</span></div></div>
+</div></section>
+
+<section class="band" id="list"><div class="wrap main">
+  <aside class="cal">
+    <div class="hd"><button class="nb" data-nav="-1" data-cal="main" aria-label="Предыдущий месяц">‹</button><b id="mon"></b><button class="nb" data-nav="1" data-cal="main" aria-label="Следующий месяц">›</button></div>
+    <div class="grid" id="grid" data-cal="main"></div>
+    <div class="legend"><span><i class="vol"></i>Волонтёрство</span><span><i class="fun"></i>Досуг</span><span><i class="mine"></i>Вы записаны</span></div>
+  </aside>
+  <div>
+    <div class="lhd"><h2 id="lt">Ближайшие события</h2><button class="reset" id="reset" hidden>Показать все даты</button></div>
+    <div id="events"></div>
+    <p class="note" id="mode"></p>
+  </div>
+</div></section>
+
+<section class="band my" id="my"><div class="wrap">
+  <div class="sec-h reveal"><div><h2>Мой календарь</h2><p>Все мероприятия, на которые вы зарегистрировались, с личными кодами участника.</p></div></div>
+  <div class="main">
+    <aside class="cal">
+      <div class="hd"><button class="nb" data-nav="-1" data-cal="my" aria-label="Предыдущий месяц">‹</button><b id="mmon"></b><button class="nb" data-nav="1" data-cal="my" aria-label="Следующий месяц">›</button></div>
+      <div class="grid" id="mgrid" data-cal="my"></div>
+    </aside>
+    <div class="tickets" id="tickets"></div>
+  </div>
+</div></section>
+
+<section class="band" id="plans"><div class="wrap">
+  <div class="sec-h reveal"><div><h2>Разместить свой ивент</h2><p>Публикуйте разово или оформите подписку, если проводите события регулярно. Каждый ивент проходит ручную проверку.</p></div></div>
+  <div class="plans reveal">
+    <div class="plan"><h3>Разово</h3><div class="pr">Оплата за одно событие · цена появится с запуском оплаты</div>
+      <ul><li>1 ивент в календаре</li><li>Постер и полное описание</li><li>Регистрация участников с личными кодами</li><li>Список зарегистрированных</li></ul>
+      <button class="btn g" data-plan="once">Добавить разово</button></div>
+    <div class="plan sub"><span class="tagx">Для организаций</span><h3>Подписка</h3><div class="pr">Ежемесячно · цена появится с запуском оплаты</div>
+      <ul><li>Регулярные ивенты без ограничений</li><li>Всё из разового размещения</li><li>Быстрая проверка в приоритете</li><li>Для клубов, НКО и инициатив</li></ul>
+      <button class="btn" data-plan="sub">Оформить подписку</button></div>
+  </div>
+  <p class="note">Онлайн-оплата пока не подключена: заявки принимаются, а об оплате команда договорится с вами лично.</p>
+</div></section>
+
+<section class="band mod" id="mod" hidden><div class="wrap">
+  <div class="sec-h"><div><h2>Модерация</h2><p>Это реальное событие, а не реклама? Опубликуйте или отклоните. Здесь же видно, кто зарегистрировался.</p></div></div>
+  <div class="tabs" id="mtabs"><button data-t="subs" aria-pressed="true">Заявки <span id="subCnt"></span></button><button data-t="regs" aria-pressed="false">Регистрации</button></div>
+  <div id="subs"></div>
+  <div id="regs" hidden><label style="max-width:420px">Событие<select id="regEv"></select></label><div id="regList"></div></div>
+</div></section>
+
+<section class="band" id="how"><div class="wrap">
+  <div class="sec-h reveal"><h2>Как это работает</h2></div>
+  <div class="steps reveal">
+    <div><b>1</b><h3>Публикация</h3><p>Организатор добавляет ивент с постером, разово или по подписке.</p></div>
+    <div><b>2</b><h3>Проверка</h3><p>Команда вручную проверяет: это реальное событие, а не реклама.</p></div>
+    <div><b>3</b><h3>В календаре</h3><p>Событие появляется в календаре с датой и городом.</p></div>
+    <div><b>4</b><h3>Регистрация</h3><p>Молодёжь записывается, получает код и видит всё в своём календаре.</p></div>
+  </div>
+</div></section>
+
+<section class="band about" id="about"><div class="wrap ab reveal">
+  <div class="big">Birge<small>по-кыргызски значит «вместе»</small></div>
+  <div>
+    <h2>От создателей Echo Osh</h2>
+    <p>Мы организовали много мероприятий и знаем: найти доверенных волонтёров и участников сложно, анонсы тонут в пабликах среди рекламы. Birge объединяет молодёжь из разных городов, сёл и вузов, а клубам, НКО и инициативам помогает находить друг друга.</p>
+    <div class="team">
+      <span><i style="background:#15796d">А</i>Арзыбек · разработка</span>
+      <span><i style="background:#15796d">М</i>Мерида · разработка</span>
+      <span><i style="background:#f2a33a;color:#1c1408">Н</i>Нурсултан · идеи</span>
+      <span><i style="background:#e85f4c">С</i>Саид · спикер</span>
+    </div>
+  </div>
+</div></section>
+<footer><div class="wrap">Birge · Кыргызстан · Без рекламы · Прототип с хакатона «Мир и сотрудничество»</div></footer>
+
+<!-- add event -->
+<dialog id="dAdd">
+  <div class="dh"><div><h2>Новый ивент</h2><div style="color:#cfe6e0;font-size:15px;margin-top:4px">Появится в календаре после проверки</div></div><button class="x" data-close aria-label="Закрыть">×</button></div>
+  <div class="db">
+    <form id="fAdd">
+      <h3 style="margin-top:0">Размещение</h3>
+      <div class="f pick" id="fPlan"><button type="button" data-p="once" aria-pressed="true"><b>Разово</b><span>Одно событие</span></button><button type="button" data-p="sub" aria-pressed="false"><b>Подписка</b><span>Регулярные ивенты каждый месяц</span></button></div>
+      <h3>Постер</h3>
+      <div class="f drop" id="drop" tabindex="0" role="button" aria-label="Загрузить постер"><div class="pv" id="pv">＋</div><div><b>Загрузите постер</b><div class="meta" id="pvTxt">JPG или PNG, лучше горизонтальный. Можно перетащить файл сюда.</div></div><input type="file" id="fPoster" accept="image/*" hidden></div>
+      <h3>Основное</h3>
+      <div class="f seg" id="fKind"><button type="button" data-k="vol" aria-pressed="true">Волонтёрство</button><button type="button" data-k="fun" aria-pressed="false">Досуг</button></div>
+      <label class="f">Название<input id="fTitle" required maxlength="80" placeholder="Например: уборка парка"></label>
+      <label>Город<select id="fCity" required></select></label>
+      <label>Тема<select id="fTopic" required></select></label>
+      <label>Дата<input id="fDate" type="date" required></label>
+      <label>Время<input id="fTime" type="time" required value="10:00"></label>
+      <label class="f">Место<input id="fPlace" required maxlength="120" placeholder="Адрес или ориентир"></label>
+      <label>Организатор<input id="fOrg" required maxlength="60" placeholder="Клуб, НКО или ваше имя"></label>
+      <label>Контакт для связи<input id="fContact" required maxlength="80" placeholder="Telegram, Instagram или телефон"></label>
+      <label class="f">Описание<textarea id="fDesc" required maxlength="1000" placeholder="Что будет, для кого, программа"></textarea></label>
+      <label id="fCapL">Мест для участников (0 — без ограничений)<input id="fCap" type="number" min="0" max="5000" value="0"></label>
+      <fieldset id="fVol">
+        <h3>Для волонтёров</h3>
+        <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px">
+          <label>Нужно волонтёров<input id="fNeed" type="number" min="1" max="999" value="10"></label>
+          <label>Минимальный возраст<input id="fAge" type="number" min="0" max="99" value="16"></label>
+          <label class="f" style="grid-column:1/-1">Критерии и требования<textarea id="fCrit" maxlength="600" placeholder="Например: от 16 лет, умение работать в команде, знание кыргызского или русского"></textarea></label>
+          <label class="f" style="grid-column:1/-1">Задачи волонтёров<textarea id="fTasks" maxlength="600" placeholder="Что конкретно нужно будет делать"></textarea></label>
+          <label class="f" style="grid-column:1/-1">Что взять с собой<input id="fBring" maxlength="160" placeholder="Перчатки, удобная обувь, вода"></label>
+          <div style="grid-column:1/-1"><div style="font-weight:700;font-size:14px;margin-bottom:6px">Что получат волонтёры</div><div class="checks" id="fPerks"></div></div>
+        </div>
+      </fieldset>
+      <label class="f">Свой вопрос при регистрации (необязательно)<input id="fQ" maxlength="120" placeholder="Например: Есть ли опыт работы с детьми?"></label>
+      <div class="f" style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:8px"><button type="button" class="btn o" data-close>Отмена</button><button class="btn g" id="fSend">Отправить на проверку</button></div>
+    </form>
+    <div class="ok" id="okAdd" hidden><b>Спасибо! Ивент отправлен</b><span id="okTxt"></span><div style="margin-top:16px"><button class="btn g" data-close>Готово</button></div></div>
+  </div>
+</dialog>
+
+<!-- event details + registration -->
+<dialog id="dEv">
+  <div class="dh"><div><div id="eTag" style="color:var(--or);font-weight:900;font-size:14px"></div><h2 id="eTitle"></h2></div><button class="x" data-close aria-label="Закрыть">×</button></div>
+  <div class="dpos" id="ePos"></div>
+  <div class="db">
+    <div id="eView">
+      <dl class="info" id="eInfo"></dl>
+      <p id="eDesc" style="margin:0;white-space:pre-line"></p>
+      <div class="vbox" id="eVol" hidden></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:18px"><button class="btn g" id="eReg"></button><span id="eCnt" style="color:var(--mut)"></span></div>
+    </div>
+    <form id="fReg" hidden>
+      <h3 style="margin-top:0" id="rH">Регистрация</h3>
+      <label class="f">Имя и фамилия<input id="rName" required maxlength="60" autocomplete="name"></label>
+      <label>Телефон или Telegram<input id="rContact" required maxlength="60"></label>
+      <label>Возраст<input id="rAge" type="number" min="5" max="99" required></label>
+      <label class="f" id="rExpL">Почему хотите стать волонтёром, есть ли опыт<textarea id="rExp" maxlength="500"></textarea></label>
+      <label class="f" id="rQL"><span id="rQ"></span><input id="rA" maxlength="200"></label>
+      <label class="f ck" id="rCritL"><input type="checkbox" id="rCrit"><span>Я ознакомился с критериями и соответствую им</span></label>
+      <p class="f note" style="margin:0">Данные увидят только организаторы Birge. Регистрация на каждое событие отдельная.</p>
+      <div class="f" style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap"><button type="button" class="btn o" id="rBack">Назад</button><button class="btn g" id="rSend">Зарегистрироваться</button></div>
+    </form>
+    <div class="ok" id="rOk" hidden><b>Вы зарегистрированы!</b>Событие добавлено в ваш календарь.
+      <div class="ticket"><div id="tT" style="font-weight:900;font-size:18px"></div><div id="tW" style="color:#cfe6e0;margin:4px 0 10px"></div><div style="font-size:13px;color:#cfe6e0">Код участника</div><div class="code" id="tC"></div></div>
+      <div style="margin-top:16px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><a class="btn o" id="tG" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center">В Google Календарь</a><button class="btn g" data-close>Готово</button></div></div>
+  </div>
+</dialog>
+<dialog id="dAuth" style="width:min(440px,calc(100vw - 24px))">
+  <div class="dh"><div><h2>Вход в Birge</h2><div id="aMsg" style="color:#cfe6e0;font-size:15px;margin-top:4px"></div></div><button class="x" data-close aria-label="Закрыть">×</button></div>
+  <div class="db">
+    <div class="tabs" id="aTabs"><button type="button" data-m="in" aria-pressed="true">Вход</button><button type="button" data-m="up" aria-pressed="false">Регистрация</button></div>
+    <form id="fAuth" style="grid-template-columns:minmax(0,1fr)">
+      <label id="aNameL" hidden>Имя<input id="aName" maxlength="60" autocomplete="name"></label>
+      <label>Почта<input id="aEmail" type="email" required autocomplete="email"></label>
+      <label>Пароль<input id="aPass" type="password" required minlength="6" autocomplete="current-password"></label>
+      <button class="btn g" id="aSend">Войти</button>
+    </form>
+  </div>
+</dialog>
+<div class="toast" id="toast"></div>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+{
+const CITIES=['Бишкек','Ош','Каракол','Джалал-Абад','Нарын','Талас','Баткен','Токмок','Чолпон-Ата'];
+const TOPICS=['Экология','Животные','Образование','Спорт','Культура','Социальное','IT'];
+const PERKS=['Сертификат','Рекомендательное письмо','Питание','Трансфер','Мерч','Волонтёрские часы'];
+const MON=['январь','февраль','март','апрель','май','июнь','июль','август','сентябрь','октябрь','ноябрь','декабрь'];
+const MONG=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+const MONS=['янв','фев','мар','апр','мая','июн','июл','авг','сен','окт','ноя','дек'];
+const WD=['Вс','Пн','Вт','Ср','Чт','Пт','Сб'];
+const WDL=['воскресенье','понедельник','вторник','среда','четверг','пятница','суббота'];
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse=s=>{const[a,b,c]=String(s).split('-').map(Number);return new Date(a,b-1,c)};
+const TODAY=ymd(new Date());
+const add=n=>{const d=new Date();d.setDate(d.getDate()+n);return ymd(d)};
+const hash=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))|0;return Math.abs(h)};
+const store={get(k,d){try{return JSON.parse(localStorage.getItem('birge-'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('birge-'+k,JSON.stringify(v))}catch{}}};
+
+// demo data, only when the shared database is unavailable
+const DEMO=[
+ ['Уборка парка Навои','vol','Экология','Ош',3,'10:00','Парк им. Навои, центральный вход','Собираем мусор вдоль арыков и аллей.',20,'Echo Osh',{age:14,crit:'От 14 лет\nГотовность работать на улице 3 часа',tasks:'Сбор и сортировка мусора, покраска скамеек',bring:'Удобная обувь, вода',perks:['Сертификат','Питание']}],
+ ['Помощь приюту для животных','vol','Животные','Бишкек',4,'12:00','Приют для животных','Выгул собак, уборка вольеров, разбор корма.',8,'Волонтёры приюта',{age:16,crit:'От 16 лет\nНе боитесь крупных собак',tasks:'Выгул, уборка, кормление',bring:'Одежда, которую не жалко',perks:['Волонтёрские часы']}],
+ ['Вечер настольных игр','fun','Культура','Каракол',2,'18:00','Молодёжный центр','Мафия, Каркассон, Codenames. Приходите с друзьями.',0,'Клуб настольных игр'],
+ ['Английский разговорный клуб','fun','Образование','Бишкек',5,'17:00','Городская библиотека','Говорим на английском в маленьких группах, уровень от A2.',0,'Speak Club'],
+ ['Сбор тёплых вещей','vol','Социальное','Нарын',8,'11:00','Дом культуры','Принимаем, сортируем и упаковываем вещи для семей из сёл.',12,'Инициатива «Жылуулук»',{age:15,crit:'От 15 лет\nАккуратность',tasks:'Сортировка и упаковка',bring:'',perks:['Сертификат','Мерч']}],
+ ['Мини-футбол между вузами','fun','Спорт','Джалал-Абад',10,'15:00','Университетский стадион','Турнир 5 на 5, заявка командой.',0,'Студсовет'],
+ ['Хакатон для школьников','vol','IT','Ош',12,'09:00','IT-хаб','Нужны менторы для команд 14–17 лет.',6,'IT-сообщество Оша',{age:18,crit:'От 18 лет\nОпыт программирования от 1 года',tasks:'Помогать командам с идеями и кодом, оценивать проекты',bring:'Ноутбук',perks:['Рекомендательное письмо','Питание','Мерч']}],
+ ['Кинопоказ и обсуждение','fun','Культура','Талас',6,'19:00','Кофейня в центре','Смотрим кыргызское кино и обсуждаем.',0,'Киноклуб'],
+].map((r,i)=>({id:'demo'+i,title:r[0],kind:r[1],topic:r[2],city:r[3],date:add(r[4]),time:r[5],place:r[6],desc:r[7],need:r[8],org:r[9],contact:'пример',vol:r[10]||null,cap:0,q:'',plan:'once'}));
+
+const S={events:[],subs:[],own:[],ownReady:false,reviewed:[],joins:{},regs:{},allRegs:{},me:null,admin:false,db:null,assets:null,live:false,
+ kind:'all',city:'',topic:'',q:'',day:'',m:new Date(),mm:new Date(),seen:new Set()};
+S.m.setDate(1);S.mm.setDate(1);
+
+const opts=(a,first)=>(first?`<option value="">${first}</option>`:'')+a.map(x=>`<option>${esc(x)}</option>`).join('');
+$('#city').innerHTML=opts(CITIES,'Все города');$('#topic').innerHTML=opts(TOPICS,'Все темы');
+$('#fCity').innerHTML=opts(CITIES);$('#fTopic').innerHTML=opts(TOPICS);
+$('#fPerks').innerHTML=PERKS.map((p,i)=>`<label><input type="checkbox" value="${esc(p)}" id="pk${i}">${esc(p)}</label>`).join('');
+$('#fDate').min=TODAY;$('#fDate').value=add(7);
+
+const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2600)};
+function confetti(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const c=document.createElement('div');c.className='conf';
+  c.innerHTML=Array.from({length:60},()=>`<i style="left:${Math.random()*100}%;background:${['#f2a33a','#e85f4c','#15796d','#fff'][Math.random()*4|0]};animation-delay:${Math.random()*.5}s;animation-duration:${1.2+Math.random()}s"></i>`).join('');
+  document.body.append(c);setTimeout(()=>c.remove(),2800)}
+
+const count=id=>S.live?(S.counts[id]||0):Object.values(S.joins).filter(a=>Array.isArray(a)&&a.includes(id)).length;
+const myIds=()=>Object.keys(S.regs);
+const isMine=id=>!!S.regs[id];
+const upcoming=()=>S.events.filter(e=>e.date>=TODAY).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+const match=e=>{const q=S.q.toLowerCase();return(S.kind=='all'||e.kind==S.kind)&&(!S.city||e.city==S.city)&&(!S.topic||e.topic==S.topic)&&(!q||(e.title+' '+e.desc+' '+e.org+' '+e.city+' '+e.topic).toLowerCase().includes(q))};
+const filtered=()=>upcoming().filter(e=>match(e)&&(!S.day||e.date==S.day));
+const when=e=>{const d=parse(e.date);return `${WD[d.getDay()]}, ${d.getDate()} ${MONG[d.getMonth()]} · ${e.time}`};
+const longDate=s=>{const d=parse(s);return `${d.getDate()} ${MONG[d.getMonth()]}, ${WDL[d.getDay()]}`};
+const limit=e=>e.kind=='vol'?(+e.need||0):(+e.cap||0);
+const posterSrc=e=>{const p=e.poster;if(!p)return'';if(/^data:image\/(png|jpe?g|webp|gif);base64,/.test(p))return p;if(/^https:\/\/[\w.-]+\.supabase\.co\//.test(p))return p;return''};
+
+// generated poster when there is no image
+function art(e){
+  const h=hash(e.id||e.title),pal=e.kind=='vol'?['#0b4f4a','#15796d','#f2a33a','#e85f4c']:['#e85f4c','#f2a33a','#0b4f4a','#15796d'];
+  const bg=`linear-gradient(135deg,${pal[0]},${pal[1]})`;
+  const c=[0,1,2].map(i=>{const s=60+((h>>(i*3))%50),x=(h>>(i*4))%90,y=(h>>(i*5))%70;return `<i style="width:${s}%;aspect-ratio:1;left:${x-20}%;top:${y-30}%;background:${pal[(i+2)%4]};opacity:${.55+i*.12}"></i>`}).join('');
+  return `<div class="art" style="background:${bg}">${c}<span>${esc(e.topic)}</span></div>`;
+}
+const poster=e=>{const src=posterSrc(e);return src?`<img src="${esc(src)}" alt="Постер: ${esc(e.title)}" loading="lazy">`:art(e)};
+
+function calHTML(m,byDay,sel){
+  const y=m.getFullYear(),mo=m.getMonth(),first=new Date(y,mo,1),start=new Date(first);start.setDate(1-((first.getDay()+6)%7));
+  let h=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].map(w=>`<div class="wd">${w}</div>`).join('');
+  for(let i=0;i<42;i++){const d=new Date(start);d.setDate(start.getDate()+i);const k=ymd(d),ks=byDay[k]||[];
+    const c=['day',d.getMonth()!=mo&&'out',ks.length&&'has',k==TODAY&&'today',k==sel&&'sel'].filter(Boolean).join(' ');
+    h+=`<button class="${c}" data-d="${k}" aria-label="${d.getDate()} ${MONG[d.getMonth()]}${ks.length?', событий: '+ks.length:''}">${d.getDate()}<span class="dots">${[...new Set(ks)].slice(0,3).map(x=>`<i class="${x}"></i>`).join('')}</span></button>`}
+  return h;
+}
+const monTitle=m=>MON[m.getMonth()][0].toUpperCase()+MON[m.getMonth()].slice(1)+' '+m.getFullYear();
+
+function renderCal(){
+  const byDay={};upcoming().filter(match).forEach(e=>(byDay[e.date]??=[]).push(isMine(e.id)?'mine':e.kind));
+  $('#mon').textContent=monTitle(S.m);$('#grid').innerHTML=calHTML(S.m,byDay,S.day);
+  const up=upcoming();$('#kN').textContent=up.length;$('#kV').textContent=up.filter(e=>e.kind=='vol').reduce((s,e)=>s+(+e.need||0),0);$('#kC').textContent=new Set(up.map(e=>e.city)).size;
+}
+function card(e,i){
+  const d=parse(e.date),n=count(e.id),lim=limit(e),fresh=!S.seen.has(e.id);S.seen.add(e.id);
+  return `<div class="ev${fresh?' in':''}" style="animation-delay:${Math.min(i,8)*60}ms" role="button" tabindex="0" data-id="${esc(e.id)}">
+   <div class="pos">${poster(e)}<div class="badge"><b>${d.getDate()}</b><small>${MONS[d.getMonth()]}</small></div><span class="kind ${e.kind=='vol'?'vol':'fun'}">${e.kind=='vol'?'Волонтёрство':'Досуг'}</span>${isMine(e.id)?'<span class="mineflag">Вы записаны ✓</span>':''}</div>
+   <div class="evb"><h3>${esc(e.title)}</h3><div class="meta">${esc(e.city)} · ${WD[d.getDay()]}, ${esc(e.time)} · ${esc(e.topic)}</div>
+   ${lim?`<div class="barl"><span>${e.kind=='vol'?'Волонтёры':'Места'}</span><span>${n} из ${lim}</span></div><div class="bar"><i data-w="${Math.min(100,n/lim*100)}"></i></div>`:`<div class="barl" style="margin-top:auto"><span>Вход свободный</span><span>${n?'Идут: '+n:''}</span></div>`}</div></div>`;
+}
+function animBars(root){requestAnimationFrame(()=>requestAnimationFrame(()=>root.querySelectorAll('.bar i').forEach(b=>b.style.width=b.dataset.w+'%')))}
+function renderList(){
+  const list=filtered();
+  $('#reset').hidden=!S.day;$('#lt').textContent=S.day?longDate(S.day):'Ближайшие события';
+  if(!list.length){$('#events').innerHTML=`<div class="empty"><b>${S.events.length?'Ничего не нашлось':'Пока событий нет'}</b>${S.events.length?'Попробуйте другой город, тему или дату.':'Станьте первым: добавьте свой ивент.'}<div style="margin-top:14px"><button class="btn g" data-add>+ Добавить ивент</button></div></div>`;return}
+  $('#events').innerHTML=`<div class="cards">${list.map(card).join('')}</div>`;animBars($('#events'));
+}
+function renderMy(){
+  const ids=myIds(),evs=ids.map(id=>S.events.find(e=>e.id==id)).filter(Boolean).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+  const up=evs.filter(e=>e.date>=TODAY).length;
+  $('#myCnt').hidden=!up;$('#myCnt').textContent=up;
+  const byDay={};evs.forEach(e=>(byDay[e.date]??=[]).push('mine'));
+  $('#mmon').textContent=monTitle(S.mm);$('#mgrid').innerHTML=calHTML(S.mm,byDay,'');
+  $('#tickets').innerHTML=evs.length?evs.map(e=>{const r=S.regs[e.id]||{};return `<div class="tk${e.date<TODAY?' past':''}" data-id="${esc(e.id)}" role="button" tabindex="0"><div class="pos">${poster(e)}</div>
+    <div><b style="font-size:17px">${esc(e.title)}</b><div class="meta">${esc(when(e))} · ${esc(e.city)}</div><span class="code">${esc(r.code||'')}</span></div>
+    <a href="${gcal(e)}" target="_blank" rel="noopener">+ Google</a></div>`}).join('')
+   :`<div class="empty" style="background:var(--card)"><b>Вы пока никуда не записаны</b>Выберите событие в календаре и нажмите «Зарегистрироваться». Оно появится здесь с вашим кодом участника.<div style="margin-top:14px"><a class="btn g" href="#list" style="text-decoration:none;display:inline-block">К календарю</a></div></div>`;
+}
+function gcal(e){const d=e.date.replace(/-/g,''),[h,m]=String(e.time||'10:00').split(':').map(Number),t=pad(h)+pad(m)+'00',t2=pad(Math.min(23,h+2))+pad(m)+'00';
+  return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(e.title)+'&dates='+d+'T'+t+'/'+d+'T'+t2+'&ctz=Asia/Bishkek&location='+encodeURIComponent(e.city+', '+e.place)+'&details='+encodeURIComponent('Birge · '+e.org)}
+
+function renderSubs(){
+  $('#mod').hidden=!S.admin;$('#modLink').hidden=!S.admin;if(!S.admin)return;
+  $('#subCnt').textContent=S.subs.length?'· '+S.subs.length:'';
+  $('#subs').innerHTML=S.subs.length?S.subs.map(s=>`<div class="si"><div class="pos">${poster(s)}</div><div>
+   <b style="font-size:18px">${esc(s.title)}</b><div><span class="pill">${s.plan=='sub'?'Подписка':'Разово'}</span><span class="pill">${s.kind=='vol'?'Волонтёрство':'Досуг'} · ${esc(s.topic)}</span></div>
+   <div class="meta">${esc(s.city)} · ${esc(when(s))} · ${esc(s.place)}</div><div style="margin-top:6px">${esc(s.desc)}</div>
+   ${s.vol?`<div class="meta" style="margin-top:6px">Волонтёров: ${+s.need||0} · от ${+s.vol.age||0} лет · ${esc(s.vol.crit)}</div>`:''}
+   <div class="meta">Организатор: ${esc(s.org)} · ${esc(s.contact)}</div>
+   <div class="acts"><button class="btn g" data-ok="${esc(s.id)}">Опубликовать</button><button class="btn r" data-no="${esc(s.id)}">Отклонить</button></div></div></div>`).join('')
+   :`<div class="empty" style="margin-top:14px"><b>Очередь пуста</b>Все присланные ивенты проверены.</div>`;
+  const evs=upcoming().concat(S.events.filter(e=>e.date<TODAY)),cur=$('#regEv').value;
+  $('#regEv').innerHTML=evs.map(e=>`<option value="${esc(e.id)}">${esc(e.title)} · ${esc(e.date)} (${regsFor(e.id).length})</option>`).join('');
+  if(cur&&evs.some(e=>e.id==cur))$('#regEv').value=cur;
+  renderRegs();
+}
+const regsFor=id=>Object.values(S.allRegs).map(r=>r[id]).filter(Boolean);
+function renderRegs(){const id=$('#regEv').value,rs=regsFor(id),e=S.events.find(x=>x.id==id);
+  $('#regList').innerHTML=rs.length?`<div class="scroll"><table class="rlist"><thead><tr><th>Имя</th><th>Контакт</th><th>Возраст</th><th>Код</th><th>Ответы</th></tr></thead><tbody>${rs.map(r=>`<tr><td>${esc(r.name)}</td><td>${esc(r.contact)}</td><td>${esc(r.age)}</td><td><span class="code">${esc(r.code)}</span></td><td>${esc([r.exp,r.ans&&(e?.q?e.q+': ':'')+r.ans].filter(Boolean).join(' · '))}</td></tr>`).join('')}</tbody></table></div>`
+   :`<div class="empty" style="margin-top:12px"><b>Пока никто не записался</b></div>`}
+const render=()=>{renderCal();renderList();renderMy();renderSubs()};
+
+// details + registration
+let cur=null;
+function openEv(id){
+  const e=S.events.find(x=>x.id==id);if(!e)return;cur=id;
+  $('#eTag').textContent=(e.kind=='vol'?'Волонтёрство':'Досуг')+' · '+e.topic;$('#eTitle').textContent=e.title;
+  const src=posterSrc(e);$('#ePos').innerHTML=src?`<img src="${esc(src)}" alt="Постер: ${esc(e.title)}">`:art(e);
+  const lim=limit(e);
+  const rows=[['Когда',when(e)],['Город',e.city],['Место',e.place],[e.kind=='vol'?'Волонтёры':'Места',lim?`${count(e.id)} из ${lim}`:'без ограничений'],['Организатор',e.org],['Контакт',e.contact]];
+  $('#eInfo').innerHTML=rows.map(r=>`<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join('');
+  $('#eDesc').textContent=e.desc;
+  const v=e.vol;$('#eVol').hidden=!(e.kind=='vol'&&v);
+  if(v)$('#eVol').innerHTML=`<h3>Для волонтёров</h3><div><span class="pill">Нужно: ${+e.need||0}</span><span class="pill">Возраст от ${+v.age||0}</span></div>
+    ${v.crit?`<h4>Критерии и требования</h4><p>${esc(v.crit)}</p>`:''}${v.tasks?`<h4>Задачи</h4><p>${esc(v.tasks)}</p>`:''}
+    ${v.bring?`<h4>Что взять с собой</h4><p>${esc(v.bring)}</p>`:''}${(v.perks||[]).length?`<h4>Что вы получите</h4><div>${v.perks.map(p=>`<span class="pill">${esc(p)}</span>`).join('')}</div>`:''}`;
+  showView('view');updReg();$('#dEv').showModal();$('#dEv').scrollTop=0;
+}
+function showView(w){$('#eView').hidden=w!='view';$('#fReg').hidden=w!='form';$('#rOk').hidden=w!='ok';$('#ePos').hidden=w!='view'}
+function updReg(){if(!cur)return;const e=S.events.find(x=>x.id==cur);if(!e)return;const on=isMine(cur),n=count(cur),lim=limit(e),full=lim&&n>=lim&&!on,past=e.date<TODAY;
+  const b=$('#eReg');b.disabled=full||past;b.className='btn '+(on?'o':'g');
+  b.textContent=past?'Событие прошло':on?'Вы записаны · отменить':full?'Мест нет':e.kind=='vol'?'Стать волонтёром':'Зарегистрироваться';
+  $('#eCnt').textContent=on?'Код: '+(S.regs[cur]?.code||''):n?`Уже записались: ${n}`:'Будьте первым'}
+$('#eReg').onclick=()=>{if(S.live&&!S.me){$('#dEv').close();return openAuth('Войдите, чтобы зарегистрироваться на событие')}
+  if(isMine(cur))return cancelReg(cur);
+  const e=S.events.find(x=>x.id==cur),vol=e.kind=='vol'&&e.vol;
+  $('#rH').textContent=(vol?'Анкета волонтёра · ':'Регистрация · ')+e.title;
+  $('#rExpL').hidden=!vol;$('#rCritL').hidden=!vol;$('#rCrit').required=!!vol;
+  $('#rQL').hidden=!e.q;$('#rQ').textContent=e.q||'';
+  const p=store.get('profile',{});$('#rName').value=p.name||'';$('#rContact').value=p.contact||'';$('#rAge').value=p.age||'';$('#rExp').value='';$('#rA').value='';$('#rCrit').checked=false;
+  showView('form');$('#rName').focus();
+};
+$('#rBack').onclick=()=>showView('view');
+$('#fReg').onsubmit=async ev=>{
+  ev.preventDefault();const e=S.events.find(x=>x.id==cur);if(!e)return;
+  const age=+$('#rAge').value;if(e.kind=='vol'&&e.vol&&age<(+e.vol.age||0)){toast(`Для этого события нужен возраст от ${e.vol.age} лет`);return}
+  if(isMine(cur)){showView('ok');return}
+  const code='BRG-'+(hash(cur)%9000+1000)+'-'+Math.random().toString(36).slice(2,6).toUpperCase();
+  const r={name:$('#rName').value.trim(),contact:$('#rContact').value.trim(),age,exp:$('#rExp').value.trim(),ans:$('#rA').value.trim(),code,at:Date.now()};
+  store.set('profile',{name:r.name,contact:r.contact,age});
+  $('#rSend').disabled=true;
+  try{await saveReg(cur,r);
+    $('#tT').textContent=e.title;$('#tW').textContent=when(e)+' · '+e.city;$('#tC').textContent=code;$('#tG').href=gcal(e);
+    showView('ok');confetti();
+  }catch(err){toast('Не удалось зарегистрироваться, попробуйте ещё раз')}
+  $('#rSend').disabled=false;
+};
+async function saveReg(id,r){
+  const key=S.me||'local',regs={...S.regs};if(r)regs[id]=r;else delete regs[id];
+  const ids=Object.keys(regs),prevR=S.regs,prevJ=S.joins[key];
+  S.regs=regs;S.joins[key]=ids;render();
+  if(S.live){
+    try{let res;
+      if(r)res=await sb.from('regs').insert({event_id:id,name:r.name,contact:r.contact,age:r.age,exp:r.exp,ans:r.ans,code:r.code});
+      else res=await sb.from('regs').delete().eq('event_id',id).eq('user_id',S.me);
+      if(res.error&&res.error.code!='23505')throw res.error;
+    }catch(err){S.regs=prevR;render();throw err}
+    await load();
+  }
+  else{store.set('regs',regs);S.allRegs.local=regs}
+  updReg();
+}
+async function cancelReg(id){try{await saveReg(id,null);toast('Регистрация отменена')}catch{toast('Не удалось отменить')}}
+
+// filters & navigation
+$('#kinds').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;S.kind=b.dataset.k;$$('#kinds .chip').forEach(x=>x.setAttribute('aria-pressed',x==b));render()};
+$('#city').onchange=e=>{S.city=e.target.value;render()};
+$('#topic').onchange=e=>{S.topic=e.target.value;render()};
+$('#q').oninput=e=>{S.q=e.target.value.trim();render()};
+$$('[data-nav]').forEach(b=>b.onclick=()=>{const m=b.dataset.cal=='my'?S.mm:S.m;m.setMonth(m.getMonth()+ +b.dataset.nav);b.dataset.cal=='my'?renderMy():renderCal()});
+$('#grid').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;S.day=S.day==b.dataset.d?'':b.dataset.d;render();if(S.day&&innerWidth<900)$('#lt').scrollIntoView({behavior:'smooth'})};
+$('#mgrid').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;const ev=myIds().map(id=>S.events.find(x=>x.id==id)).find(x=>x&&x.date==b.dataset.d);if(ev)openEv(ev.id)};
+$('#reset').onclick=()=>{S.day='';render()};
+const openFrom=e=>{if(e.target.closest('a'))return;if(e.target.closest('[data-add]'))return openAdd();const c=e.target.closest('[data-id]');if(c)openEv(c.dataset.id)};
+$('#events').onclick=openFrom;$('#tickets').onclick=openFrom;
+const keyOpen=e=>{if(e.key=='Enter'&&e.target.dataset?.id)openEv(e.target.dataset.id)};
+$('#events').onkeydown=keyOpen;$('#tickets').onkeydown=keyOpen;
+$$('dialog').forEach(d=>{d.onclick=e=>{if(e.target==d||e.target.closest('[data-close]'))d.close()}});
+$('#mtabs').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;$$('#mtabs button').forEach(x=>x.setAttribute('aria-pressed',x==b));$('#subs').hidden=b.dataset.t!='subs';$('#regs').hidden=b.dataset.t!='regs'};
+$('#regEv').onchange=renderRegs;
+
+// add event form
+let fk='vol',fp='once',posterBlob=null,posterData='';
+const setKind=k=>{fk=k;$$('#fKind button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.k==k));$('#fVol').hidden=k!='vol';$('#fCapL').hidden=k=='vol'};
+const setPlan=p=>{fp=p;$$('#fPlan button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.p==p))};
+function openAdd(plan){$('#fAdd').hidden=false;$('#okAdd').hidden=true;if(plan)setPlan(plan);setKind(fk);$('#dAdd').showModal();$('#dAdd').scrollTop=0}
+$('#addBtn').onclick=()=>openAdd();
+$$('[data-plan]').forEach(b=>b.onclick=()=>openAdd(b.dataset.plan));
+$('#fKind').onclick=e=>{const b=e.target.closest('[data-k]');if(b)setKind(b.dataset.k)};
+$('#fPlan').onclick=e=>{const b=e.target.closest('[data-p]');if(b)setPlan(b.dataset.p)};
+const drop=$('#drop');
+drop.onclick=()=>$('#fPoster').click();drop.onkeydown=e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();$('#fPoster').click()}};
+drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};drop.ondragleave=()=>drop.classList.remove('over');
+drop.ondrop=e=>{e.preventDefault();drop.classList.remove('over');const f=e.dataTransfer.files[0];if(f)takePoster(f)};
+$('#fPoster').onchange=e=>{const f=e.target.files[0];if(f)takePoster(f)};
+async function takePoster(f){
+  if(!f.type.startsWith('image/')){toast('Нужна картинка: JPG или PNG');return}
+  try{const url=URL.createObjectURL(f),img=new Image();img.src=url;await img.decode();
+    const max=S.live?1600:900,k=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement('canvas');
+    c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);
+    posterBlob=await new Promise(r=>c.toBlob(r,'image/jpeg',.85));posterData=S.live?'':c.toDataURL('image/jpeg',.75);
+    $('#pv').innerHTML=`<img src="${c.toDataURL('image/jpeg',.6)}" alt="">`;$('#pvTxt').textContent=f.name+' · нажмите, чтобы заменить';
+  }catch{toast('Не удалось открыть картинку')}
+}
+function resetAdd(){$('#fAdd').reset();$('#fDate').value=add(7);posterBlob=null;posterData='';$('#pv').textContent='＋';$('#pvTxt').textContent='JPG или PNG, лучше горизонтальный. Можно перетащить файл сюда.'}
+$('#fAdd').onsubmit=async e=>{
+  e.preventDefault();const v=id=>$(id).value.trim();
+  const s={title:v('#fTitle'),kind:fk,topic:v('#fTopic'),city:v('#fCity'),date:v('#fDate'),time:v('#fTime'),place:v('#fPlace'),desc:v('#fDesc'),org:v('#fOrg'),contact:v('#fContact'),
+    need:fk=='vol'?Math.max(1,+v('#fNeed')||1):0,cap:fk=='fun'?Math.max(0,+v('#fCap')||0):0,q:v('#fQ'),plan:fp,created:Date.now(),poster:'',
+    vol:fk=='vol'?{age:Math.max(0,+v('#fAge')||0),crit:v('#fCrit'),tasks:v('#fTasks'),bring:v('#fBring'),perks:$$('#fPerks input:checked').map(x=>x.value)}:null};
+  const id='e'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  $('#fSend').disabled=true;$('#fSend').textContent='Отправляем…';
+  try{
+    if(S.live){
+      if(!S.me){$('#dAdd').close();openAuth('Войдите, чтобы добавить ивент');throw 'auth'}
+      if(posterBlob){const path=S.me+'/'+id+'.jpg',up=await sb.storage.from('posters').upload(path,posterBlob,{contentType:'image/jpeg'});
+        if(up.error)throw 'poster';s.poster=sb.storage.from('posters').getPublicUrl(path).data.publicUrl}
+      const {error}=await sb.from('events').insert(toRow(s));if(error)throw error;
+      await load();
+    }else{s.poster=posterData;S.subs.push({id,...s});store.set('subs',S.subs)}
+    $('#okTxt').textContent=fp=='sub'?'Вы выбрали подписку. Команда Birge проверит ивент и свяжется с вами насчёт оплаты.':'Команда Birge проверит ивент и свяжется с вами насчёт оплаты разового размещения.';
+    resetAdd();$('#fAdd').hidden=true;$('#okAdd').hidden=false;confetti();render();
+  }catch(err){if(err!='auth')toast(err=='poster'?'Не удалось загрузить постер (до 3 МБ, JPG или PNG)':'Не удалось отправить, попробуйте ещё раз')}
+  $('#fSend').disabled=false;$('#fSend').textContent='Отправить на проверку';
+};
+
+// moderation
+$('#subs').onclick=async e=>{
+  const b=e.target.closest('[data-ok],[data-no]');if(!b)return;const ok=b.hasAttribute('data-ok'),id=b.dataset.ok||b.dataset.no,s=S.subs.find(x=>x.id==id);if(!s)return;
+  b.disabled=true;
+  try{
+    if(S.live){const{error}=await sb.from('events').update({status:ok?'approved':'rejected'}).eq('id',id);if(error)throw error;await load()}
+    else{S.subs=S.subs.filter(x=>x.id!=id);if(ok)S.events.push(s);store.set('subs',S.subs);store.set('ev',S.events.filter(x=>!x.id.startsWith('demo')));render()}
+    toast(ok?'Опубликовано в календаре':'Отклонено');
+  }catch(err){b.disabled=false;toast('Ошибка, попробуйте ещё раз')}
+};
+
+// reveal on scroll
+const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add('vis');io.unobserve(x.target)}}),{threshold:.15});
+$$('.reveal').forEach(el=>io.observe(el));
+
+// demo mode
+function demo(){
+  S.live=false;S.admin=true;S.regs=store.get('regs',{});
+  S.events=[...DEMO,...store.get('ev',[])];S.subs=store.get('subs',[]);
+  S.joins={local:Object.keys(S.regs),a:['demo0','demo1','demo6'],b:['demo0','demo2'],c:['demo0','demo4']};S.allRegs={local:S.regs};
+  $('#mode').textContent='Демо-режим: примеры событий, данные хранятся только в этом браузере.';render();
+}
+render();
+
+// Supabase
+const CFG=window.BIRGE_CONFIG||{};
+const sb=CFG.url&&CFG.anonKey&&window.supabase?window.supabase.createClient(CFG.url,CFG.anonKey):null;
+S.counts={};
+const fromRow=r=>({id:r.id,title:r.title,kind:r.kind,topic:r.topic,city:r.city,date:r.date,time:r.start_time,place:r.place,desc:r.descr,org:r.org,contact:r.contact,
+  need:r.need,cap:r.cap,q:r.q||'',plan:r.plan,poster:r.poster||'',vol:r.vol,status:r.status,owner:r.owner,created:Date.parse(r.created_at)});
+const toRow=s=>({title:s.title,kind:s.kind,topic:s.topic,city:s.city,date:s.date,start_time:s.time,place:s.place,descr:s.desc,org:s.org,contact:s.contact,
+  need:s.need,cap:s.cap,q:s.q,plan:s.plan,poster:s.poster,vol:s.vol,status:'pending',owner:S.me});
+async function load(){
+  const ev=await sb.from('events').select('*').neq('status','rejected').order('date');
+  if(ev.error){toast('Не удалось загрузить события');return}
+  const rows=ev.data.map(fromRow);
+  S.events=rows.filter(e=>e.status=='approved');
+  S.subs=S.admin?rows.filter(e=>e.status=='pending').sort((a,b)=>a.created-b.created):[];
+  const c=await sb.rpc('reg_counts');S.counts={};(c.data||[]).forEach(x=>S.counts[x.event_id]=+x.n);
+  S.regs={};S.allRegs={};
+  if(S.me){
+    const r=await sb.from('regs').select('*');
+    (r.data||[]).forEach(x=>{const o={name:x.name,contact:x.contact,age:x.age,exp:x.exp,ans:x.ans,code:x.code};
+      if(x.user_id==S.me)S.regs[x.event_id]=o;(S.allRegs[x.user_id]??={})[x.event_id]=o});
+  }
+  S.live=true;$('#mode').textContent='';render();if($('#dEv').open)updReg();
+}
+async function setUser(u){
+  S.me=u?.id||null;S.admin=false;
+  if(S.me){const a=await sb.rpc('is_admin');S.admin=!!a.data}
+  $('#authBtn').textContent=S.me?'Выйти':'Войти';
+  $('#who').textContent=S.me?(u.user_metadata?.name||u.email):'';
+  await load();
+}
+// auth dialog
+let authMode='in';
+function openAuth(msg){$('#aMsg').textContent=msg||'Войдите, чтобы записываться на события и добавлять свои';setAuthMode('in');$('#dAuth').showModal()}
+function setAuthMode(m){authMode=m;$$('#aTabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m==m));$('#aNameL').hidden=m!='up';$('#aName').required=m=='up';$('#aSend').textContent=m=='up'?'Создать аккаунт':'Войти';$('#aPass').autocomplete=m=='up'?'new-password':'current-password'}
+$('#aTabs').onclick=e=>{const b=e.target.closest('[data-m]');if(b)setAuthMode(b.dataset.m)};
+$('#authBtn').onclick=async()=>{if(!sb)return toast('Сайт работает в демо-режиме');if(S.me){await sb.auth.signOut();toast('Вы вышли')}else openAuth()};
+$('#fAuth').onsubmit=async e=>{
+  e.preventDefault();const email=$('#aEmail').value.trim(),password=$('#aPass').value;$('#aSend').disabled=true;
+  const res=authMode=='up'?await sb.auth.signUp({email,password,options:{data:{name:$('#aName').value.trim()}}}):await sb.auth.signInWithPassword({email,password});
+  $('#aSend').disabled=false;
+  if(res.error){toast(/Invalid login/i.test(res.error.message)?'Неверная почта или пароль':/registered/i.test(res.error.message)?'Эта почта уже зарегистрирована, войдите':/Password/i.test(res.error.message)?'Пароль минимум 6 символов':res.error.message);return}
+  if(authMode=='up'&&!res.data.session){toast('Подтвердите почту по ссылке в письме');return}
+  $('#dAuth').close();$('#fAuth').reset();toast('Добро пожаловать!');
+};
+if(sb){
+  $('#mode').textContent='Загружаем события…';
+  sb.auth.onAuthStateChange((ev,session)=>{if(ev=='INITIAL_SESSION'||ev=='SIGNED_IN'||ev=='SIGNED_OUT')setTimeout(()=>setUser(session?.user||null))});
+}else demo();
+}
+</script>
+</body>
+</html>
