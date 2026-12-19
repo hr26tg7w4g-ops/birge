@@ -229,6 +229,33 @@ fieldset{border:0;padding:0;margin:0}
 .hero h1,.hero p,.tools,.kpis{animation:up .7s both}.hero p{animation-delay:.1s}.tools{animation-delay:.2s}.kpis{animation-delay:.3s}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+/* featured banner */
+.feat{background:var(--deep);padding:0 max(5vw,16px) clamp(24px,3vw,40px)}
+.feat .wrap{position:relative}
+.fh{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px;color:#fff}
+.fh h2{font-size:clamp(22px,2.6vw,30px)}
+.fnav{display:flex;gap:8px}
+.fnav button{width:44px;height:44px;border-radius:50%;border:0;background:#ffffff26;color:#fff;font-size:22px;font-weight:900;transition:background .2s,transform .15s}
+.fnav button:hover{background:var(--or);color:#1c1408;transform:scale(1.08)}
+.track{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:24px}
+.track::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;min-width:0;scroll-snap-align:start;position:relative;aspect-ratio:21/9;border-radius:24px;overflow:hidden;cursor:pointer;background:#07322f}
+@media(max-width:900px){.slide{aspect-ratio:16/11}}
+@media(max-width:520px){.slide{aspect-ratio:4/5;max-height:70vh}}
+.slide .bg{position:absolute;inset:-20px;background-size:cover;background-position:center;filter:blur(24px) brightness(.6);transform:scale(1.1)}
+.slide img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transition:transform 6s ease-out}
+.slide.on img{transform:scale(1.04)}
+.slide .sh{position:absolute;inset:0;background:linear-gradient(to top,#04201df2 0%,#04201d99 32%,transparent 62%)}
+.slide .tx{position:absolute;left:clamp(16px,3vw,36px);right:clamp(16px,3vw,36px);bottom:clamp(16px,3vw,32px);color:#fff;display:grid;gap:8px;justify-items:start}
+.slide .tx h3{font-size:clamp(24px,3.6vw,44px);max-width:20ch;text-shadow:0 2px 14px #0007}
+.slide .tx .mt{color:#e2f1ed;font-size:clamp(15px,1.5vw,18px);font-weight:700}
+.slide .tx .tg{background:var(--or);color:#1c1408;border-radius:999px;padding:4px 12px;font-weight:900;font-size:13px}
+.slide .tx .tg.vol{background:var(--teal);color:#fff}
+.slide.on .tx>*{animation:up .6s backwards}.slide.on .tx>*:nth-child(2){animation-delay:.08s}.slide.on .tx>*:nth-child(3){animation-delay:.16s}.slide.on .tx>*:nth-child(4){animation-delay:.24s}
+.dots2{display:flex;gap:8px;justify-content:center;margin-top:14px}
+.dots2 button{width:10px;height:10px;border-radius:5px;border:0;padding:0;background:#ffffff4d;transition:width .3s,background .3s}
+.dots2 button[aria-current=true]{width:30px;background:var(--or)}
+.dots2 .hit{position:relative}.dots2 .hit::after{content:"";position:absolute;inset:-17px -8px}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -251,6 +278,12 @@ fieldset{border:0;padding:0;margin:0}
     <select id="topic" aria-label="Тема"></select>
   </div>
   <div class="kpis"><div><b id="kN">0</b><span>событий впереди</span></div><div><b id="kV">0</b><span>мест для волонтёров</span></div><div><b id="kC">0</b><span>городов</span></div></div>
+</div></section>
+
+<section class="feat" id="feat" hidden><div class="wrap">
+  <div class="fh"><h2>Главные события</h2><div class="fnav"><button id="fPrev" aria-label="Предыдущий баннер">‹</button><button id="fNext" aria-label="Следующий баннер">›</button></div></div>
+  <div class="track" id="track" tabindex="0" aria-label="Баннеры событий"></div>
+  <div class="dots2" id="fdots"></div>
 </div></section>
 
 <section class="band" id="list"><div class="wrap main">
@@ -533,7 +566,31 @@ const regsFor=id=>Object.values(S.allRegs).map(r=>r[id]).filter(Boolean);
 function renderRegs(){const id=$('#regEv').value,rs=regsFor(id),e=S.events.find(x=>x.id==id);
   $('#regList').innerHTML=rs.length?`<div class="scroll"><table class="rlist"><thead><tr><th>Имя</th><th>Контакт</th><th>Возраст</th><th>Код</th><th>Ответы</th></tr></thead><tbody>${rs.map(r=>`<tr><td>${esc(r.name)}</td><td>${esc(r.contact)}</td><td>${esc(r.age)}</td><td><span class="code">${esc(r.code)}</span></td><td>${esc([r.exp,r.ans&&(e?.q?e.q+': ':'')+r.ans].filter(Boolean).join(' · '))}</td></tr>`).join('')}</tbody></table></div>`
    :`<div class="empty" style="margin-top:12px"><b>Пока никто не записался</b></div>`}
-const render=()=>{renderCal();renderList();renderMy();renderSubs()};
+// featured banner: upcoming events with an uploaded poster
+let fIdx=0,fTimer=null,fKey='';
+function renderFeat(){
+  const list=upcoming().filter(e=>posterSrc(e)).slice(0,8),key=list.map(e=>e.id+posterSrc(e)).join('|');
+  $('#feat').hidden=!list.length;if(!list.length){fKey='';return}
+  if(key==fKey)return;fKey=key;fIdx=0;
+  $('#track').innerHTML=list.map((e,i)=>{const src=esc(posterSrc(e)),d=parse(e.date);return `<div class="slide${i==0?' on':''}" data-id="${esc(e.id)}" role="button" tabindex="-1" aria-label="${esc(e.title)}">
+    <div class="bg" style="background-image:url('${src}')"></div><img src="${src}" alt="Постер: ${esc(e.title)}" loading="${i?'lazy':'eager'}"><div class="sh"></div>
+    <div class="tx"><span class="tg ${e.kind=='vol'?'vol':''}">${e.kind=='vol'?'Волонтёрство':'Досуг'} · ${esc(e.topic)}</span><h3>${esc(e.title)}</h3>
+    <div class="mt">${WDL[d.getDay()][0].toUpperCase()+WDL[d.getDay()].slice(1)}, ${d.getDate()} ${MONG[d.getMonth()]} · ${esc(e.time)} · ${esc(e.city)}</div>
+    <span class="btn">${e.kind=='vol'?'Стать волонтёром':'Подробнее'}</span></div></div>`}).join('');
+  $('#fdots').innerHTML=list.length>1?list.map((e,i)=>`<button class="hit" data-i="${i}" aria-label="Баннер ${i+1}" aria-current="${i==0}"></button>`).join(''):'';
+  $('.fnav').hidden=list.length<2;
+  startFeat();
+}
+function goFeat(i,smooth=true){const sl=$$('#track .slide');if(!sl.length)return;fIdx=(i+sl.length)%sl.length;
+  $('#track').scrollTo({left:sl[fIdx].offsetLeft-$('#track').offsetLeft,behavior:smooth&&!matchMedia('(prefers-reduced-motion: reduce)').matches?'smooth':'auto'});markFeat()}
+function markFeat(){$$('#track .slide').forEach((s,i)=>s.classList.toggle('on',i==fIdx));$$('#fdots button').forEach((b,i)=>b.setAttribute('aria-current',i==fIdx))}
+function startFeat(){clearInterval(fTimer);if($$('#track .slide').length>1&&!matchMedia('(prefers-reduced-motion: reduce)').matches)fTimer=setInterval(()=>{if(!document.hidden&&!$('#feat').matches(':hover'))goFeat(fIdx+1)},6000)}
+$('#fPrev').onclick=()=>{goFeat(fIdx-1);startFeat()};$('#fNext').onclick=()=>{goFeat(fIdx+1);startFeat()};
+$('#fdots').onclick=e=>{const b=e.target.closest('[data-i]');if(b){goFeat(+b.dataset.i);startFeat()}};
+$('#track').onclick=e=>{const s=e.target.closest('.slide');if(s)openEv(s.dataset.id)};
+$('#track').onkeydown=e=>{if(e.key=='ArrowRight'){e.preventDefault();goFeat(fIdx+1);startFeat()}if(e.key=='ArrowLeft'){e.preventDefault();goFeat(fIdx-1);startFeat()}if(e.key=='Enter'){const s=$$('#track .slide')[fIdx];if(s)openEv(s.dataset.id)}};
+let fScroll;$('#track').addEventListener('scroll',()=>{clearTimeout(fScroll);fScroll=setTimeout(()=>{const t=$('#track'),i=Math.round(t.scrollLeft/(t.clientWidth+16));if(i!=fIdx){fIdx=i;markFeat()}},120)},{passive:true});
+const render=()=>{renderFeat();renderCal();renderList();renderMy();renderSubs()};
 
 // details + registration
 let cur=null;
