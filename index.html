@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Birge</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b4f4a">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Birge">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="claude:search" content="Birge — ивент-календарь молодёжных событий Кыргызстана: волонтёрство и досуг по датам и городам, с постерами. Можно искать события, регистрироваться на каждое с личным кодом, смотреть свои записи в личном календаре и предлагать свой ивент разово или по подписке, а команда проверяет его вручную. Отдельный блок для волонтёров с критериями, задачами и бонусами. Тёмно-бирюзовый сайт с оранжевыми и коралловыми кругами и анимациями.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&display=swap" rel="stylesheet">
@@ -326,6 +334,13 @@ label input:focus,label select:focus,label textarea:focus{border-color:var(--ol)
 footer{border-top:3px solid var(--ol)}
 .sec-h{align-items:center}
 @media(max-width:560px){.mini{width:52px;height:52px}.ev{box-shadow:4px 4px 0 var(--shc)}}
+/* install app */
+.inst{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:12px;background:var(--card);color:var(--ink);border:2.5px solid var(--ol);box-shadow:5px 5px 0 var(--shc);border-radius:18px;padding:10px 12px 10px 14px;width:min(520px,calc(100% - 24px))}
+.inst img{width:44px;height:44px;border-radius:12px;flex:none}
+.inst div{flex:1;font-size:14px;line-height:1.3}.inst b{display:block;font-size:16px}
+.inst .x{border:0;background:none;font-size:22px;width:36px;height:36px;color:var(--mut)}
+@media(prefers-reduced-motion:no-preference){.inst{animation:up .4s cubic-bezier(.3,1.4,.5,1)}@keyframes up{from{translate:0 120%}}}
+@media(display-mode:standalone){.inst{display:none!important}header{padding-top:env(safe-area-inset-top)}}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -911,6 +926,29 @@ if(sb){
   sb.auth.onAuthStateChange((ev,session)=>{if(ev=='INITIAL_SESSION'||ev=='SIGNED_IN'||ev=='SIGNED_OUT')setTimeout(()=>setUser(session?.user||null))});
 }else demo();
 }
+</script>
+<div class="inst" id="inst" hidden role="dialog" aria-label="Установить приложение">
+  <img src="icons/icon-192.png" alt="">
+  <div><b>Birge как приложение</b><span id="instTx">Иконка на экране, открывается без браузера.</span></div>
+  <button class="btn" id="instGo">Установить</button>
+  <button class="x" id="instX" aria-label="Закрыть">×</button>
+</div>
+<script>
+(()=>{
+  if(location.hash==='#add')addEventListener('load',()=>setTimeout(()=>document.getElementById('addBtn')?.click(),600));
+  if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js');
+  const box=document.getElementById('inst'),go=document.getElementById('instGo'),tx=document.getElementById('instTx');
+  const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+  const later=+localStorage.getItem('birge-inst-x')||0;
+  if(standalone||Date.now()-later<3*864e5) return;
+  let ev=null;
+  addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;setTimeout(()=>box.hidden=false,4000)});
+  go.onclick=async()=>{if(ev){ev.prompt();const r=await ev.userChoice;ev=null;box.hidden=true}else{box.hidden=true}};
+  document.getElementById('instX').onclick=()=>{box.hidden=true;localStorage.setItem('birge-inst-x',Date.now())};
+  addEventListener('appinstalled',()=>box.hidden=true);
+  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)&&!window.MSStream;
+  if(ios){tx.innerHTML='Нажмите <b style="display:inline">Поделиться ⬆︎</b>, затем «На экран Домой».';go.textContent='Понятно';setTimeout(()=>box.hidden=false,4000)}
+})();
 </script>
 </body>
 </html>
