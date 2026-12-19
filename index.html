@@ -493,7 +493,7 @@ const filtered=()=>upcoming().filter(e=>match(e)&&(!S.day||e.date==S.day));
 const when=e=>{const d=parse(e.date);return `${WD[d.getDay()]}, ${d.getDate()} ${MONG[d.getMonth()]} · ${e.time}`};
 const longDate=s=>{const d=parse(s);return `${d.getDate()} ${MONG[d.getMonth()]}, ${WDL[d.getDay()]}`};
 const limit=e=>e.kind=='vol'?(+e.need||0):(+e.cap||0);
-const posterSrc=e=>{const p=e.poster;if(!p)return'';if(/^data:image\/(png|jpe?g|webp|gif);base64,/.test(p))return p;if(/^https:\/\/[\w.-]+\.supabase\.co\//.test(p))return p;return''};
+const posterSrc=e=>{const p=e.poster;if(!p)return'';if(/^data:image\/(png|jpe?g|webp|gif);base64,/.test(p))return p;if(/^https:\/\/[\w.-]+\.supabase\.co\//.test(p))return p;if(/^img\/[\w-]+\.(svg|png|jpe?g|webp)$/.test(p))return p;return''};
 
 // generated poster when there is no image
 function art(e){

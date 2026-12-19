@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" width="1600" height="1000">
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b4f4a"/><stop offset="1" stop-color="#15796d"/></linearGradient>
+<linearGradient id="sh" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".35"/><stop offset=".6" stop-color="#000" stop-opacity="0"/></linearGradient></defs>
+<rect width="1600" height="1000" fill="url(#bg)"/>
+<circle cx="1260" cy="230" r="300" fill="#f2a33a" opacity=".9"/>
+<circle cx="1480" cy="520" r="260" fill="#e85f4c" opacity=".75"/>
+<circle cx="1150" cy="760" r="330" fill="#1f9a8b" opacity=".55"/>
+<g>
+<path d="M820 1000 Q1050 760 1300 840 T1600 780 V1000Z" fill="#0e6157"/>
+<path d="M900 1000 Q1150 860 1400 900 T1600 880 V1000Z" fill="#0a4a43"/>
+<circle cx="1390" cy="200" r="70" fill="#ffe08a"/>
+<rect x="1078" y="560" width="34" height="200" rx="10" fill="#5b3a22"/>
+<circle cx="1095" cy="520" r="120" fill="#2fb38f"/><circle cx="1040" cy="470" r="80" fill="#3cc79f"/><circle cx="1160" cy="480" r="70" fill="#27a07f"/>
+<rect x="1338" y="620" width="26" height="160" rx="8" fill="#5b3a22"/>
+<circle cx="1350" cy="590" r="90" fill="#3cc79f"/><circle cx="1395" cy="560" r="55" fill="#2fb38f"/>
+<path d="M1210 690 q40 -60 80 0 l20 160 q-60 30 -120 0z" fill="#1c2a28"/><path d="M1238 676 q12 -30 24 0" stroke="#1c2a28" stroke-width="10" fill="none"/>
+<rect x="1225" y="760" width="70" height="10" rx="5" fill="#f2a33a"/>
+<g fill="#ffffff" opacity=".85"><path d="M1480 700 l14 -26 l14 26z"/><path d="M990 760 l10 -20 l10 20z"/></g></g>
+<rect width="1600" height="1000" fill="url(#sh)"/>
+<g font-family="Lato, 'Segoe UI', Arial, sans-serif">
+<circle cx="118" cy="110" r="22" fill="#f2a33a"/><circle cx="150" cy="114" r="22" fill="#e85f4c" opacity=".9"/><circle cx="134" cy="138" r="22" fill="#15796d" stroke="#fff" stroke-width="2" opacity=".95"/>
+<text x="186" y="134" font-size="44" font-weight="900" fill="#fff">Birge</text>
+<rect x="96" y="268" rx="28" width="523" height="56" fill="#f2a33a"/>
+<text x="116" y="306" font-size="30" font-weight="900" fill="#1c1408">Волонтёрство · Экология</text>
+<text x="96" y="418" font-size="104" font-weight="900" fill="#fff" letter-spacing="-1"><tspan x="96" dy="0">Уборка парка</tspan><tspan x="96" dy="109">Навои</tspan></text>
+<text x="96" y="617" font-size="40" font-weight="700" fill="#e9f6f3">Вторник, 22 декабря · 10:00</text>
+<text x="96" y="675" font-size="40" font-weight="700" fill="#e9f6f3">Ош</text>
+</g></svg>

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" width="1600" height="1000">
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b8432f"/><stop offset="1" stop-color="#e85f4c"/></linearGradient>
+<linearGradient id="sh" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".35"/><stop offset=".6" stop-color="#000" stop-opacity="0"/></linearGradient></defs>
+<rect width="1600" height="1000" fill="url(#bg)"/>
+<circle cx="1260" cy="230" r="300" fill="#f2a33a" opacity=".9"/>
+<circle cx="1480" cy="520" r="260" fill="#0b4f4a" opacity=".75"/>
+<circle cx="1150" cy="760" r="330" fill="#ff8a6b" opacity=".55"/>
+<g>
+<g transform="rotate(-14 1130 560)"><rect x="1000" y="430" width="260" height="260" rx="44" fill="#ffffff"/>
+<g fill="#e85f4c"><circle cx="1060" cy="490" r="24"/><circle cx="1130" cy="560" r="24"/><circle cx="1200" cy="630" r="24"/></g></g>
+<g transform="rotate(12 1380 700)"><rect x="1270" y="590" width="220" height="220" rx="38" fill="#0b4f4a"/>
+<g fill="#ffffff"><circle cx="1325" cy="645" r="20"/><circle cx="1435" cy="645" r="20"/><circle cx="1325" cy="755" r="20"/><circle cx="1435" cy="755" r="20"/></g></g>
+<path d="M1390 250 q-40 0 -40 50 q0 30 22 44 l-70 40 q-20 14 -10 34 l200 0 q10 -20 -10 -34 l-70 -40 q22 -14 22 -44 q0 -50 -44 -50z" fill="#f2a33a" stroke="#1c1408" stroke-width="6"/>
+<g transform="rotate(-8 1060 300)"><rect x="980" y="200" width="150" height="210" rx="18" fill="#fff"/><path d="M1055 270 l30 40 l-30 40 l-30 -40z" fill="#e85f4c"/></g>
+<g transform="rotate(10 1150 300)"><rect x="1080" y="210" width="150" height="210" rx="18" fill="#fff"/><circle cx="1155" cy="315" r="34" fill="#0b4f4a"/></g></g>
+<rect width="1600" height="1000" fill="url(#sh)"/>
+<g font-family="Lato, 'Segoe UI', Arial, sans-serif">
+<circle cx="118" cy="110" r="22" fill="#f2a33a"/><circle cx="150" cy="114" r="22" fill="#e85f4c" opacity=".9"/><circle cx="134" cy="138" r="22" fill="#15796d" stroke="#fff" stroke-width="2" opacity=".95"/>
+<text x="186" y="134" font-size="44" font-weight="900" fill="#fff">Birge</text>
+<rect x="96" y="268" rx="28" width="376" height="56" fill="#0b4f4a"/>
+<text x="116" y="306" font-size="30" font-weight="900" fill="#ffffff">Досуг · Культура</text>
+<text x="96" y="418" font-size="104" font-weight="900" fill="#fff" letter-spacing="-1"><tspan x="96" dy="0">Вечер</tspan><tspan x="96" dy="109">настольных игр</tspan></text>
+<text x="96" y="617" font-size="40" font-weight="700" fill="#e9f6f3">Понедельник, 21 декабря · 18:00</text>
+<text x="96" y="675" font-size="40" font-weight="700" fill="#e9f6f3">Каракол</text>
+</g></svg>
