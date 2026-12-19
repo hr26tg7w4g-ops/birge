@@ -92,6 +92,10 @@ language sql stable security definer set search_path = public as $$
   join public.events e on e.id = r.event_id and e.status = 'approved'
   group by r.event_id;
 $$;
+grant usage on schema public to anon, authenticated;
+grant select on public.events to anon, authenticated;
+grant insert, update, delete on public.events to authenticated;
+grant select, insert, delete on public.regs to authenticated;
 grant execute on function public.reg_counts() to anon, authenticated;
 grant execute on function public.is_admin() to anon, authenticated;
 
