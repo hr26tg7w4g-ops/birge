@@ -256,10 +256,127 @@ fieldset{border:0;padding:0;margin:0}
 .dots2 button{width:10px;height:10px;border-radius:5px;border:0;padding:0;background:#ffffff4d;transition:width .3s,background .3s}
 .dots2 button[aria-current=true]{width:30px;background:var(--or)}
 .dots2 .hit{position:relative}.dots2 .hit::after{content:"";position:absolute;inset:-17px -8px}
+/* ===== sticker theme ===== */
+:root{--ol:light-dark(#14211f,#050c0b);--shc:light-dark(#14211f,#000);--bg:light-dark(#fbfaf6,#0a1a18);--card:light-dark(#ffffff,#163733);--soft:light-dark(#e9f4f0,#12302c);--line:light-dark(#14211f2e,#ffffff2e)}
+header{border-bottom:3px solid var(--ol)}
+.hero{background-color:var(--deep);background-image:radial-gradient(#ffffff14 1.5px,transparent 1.6px);background-size:22px 22px}
+.hgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,400px);gap:24px;align-items:center}
+@media(max-width:980px){.hgrid{grid-template-columns:minmax(0,1fr)}}
+.stickers{position:relative;height:380px}
+@media(max-width:980px){.stickers{order:-1;height:auto;display:flex;gap:12px;align-items:center;margin-bottom:6px}}
+.stk{margin:0;position:absolute;background:#fff;border:3px solid var(--ol);border-radius:50%;box-shadow:6px 6px 0 var(--shc);transform:rotate(var(--r));transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
+.stk svg{display:block;width:100%;height:100%;padding:6px}
+.stk figcaption{position:absolute;left:50%;bottom:-14px;transform:translateX(-50%) rotate(calc(var(--r) * -0.5));background:var(--or);color:#1c1408;border:2.5px solid var(--ol);border-radius:999px;padding:3px 12px;font-weight:900;font-size:14px;white-space:nowrap;box-shadow:3px 3px 0 var(--shc)}
+.stk.big{width:220px;height:220px;left:0;top:10px}
+.stk.big.bu{left:auto;right:0;top:150px}
+.stk.sm{width:96px;height:96px;right:30px;top:0}
+.stk.sm.k{right:auto;left:40px;top:262px;width:86px;height:86px}
+.stk:hover{transform:rotate(0deg) scale(1.06)}
+@media(max-width:980px){.stk,.stk.big,.stk.big.bu,.stk.sm,.stk.sm.k{position:relative;inset:auto;width:clamp(64px,18vw,110px);height:clamp(64px,18vw,110px);box-shadow:4px 4px 0 var(--shc)}.stk figcaption{display:none}.stk.sm,.stk.sm.k{width:clamp(48px,12vw,76px);height:clamp(48px,12vw,76px)}}
+@media(prefers-reduced-motion:no-preference){.stk{animation:bob 7s ease-in-out infinite;animation-delay:var(--d,0s)}@keyframes bob{50%{translate:0 -7px}}}
+.mini{display:inline-block;width:64px;height:64px;background:#fff;border:2.5px solid var(--ol);border-radius:50%;box-shadow:4px 4px 0 var(--shc);transform:rotate(var(--r));transition:transform .3s cubic-bezier(.3,1.6,.5,1);flex:none}
+.mini svg{width:100%;height:100%;padding:4px;display:block}
+.mini:hover{transform:rotate(0) scale(1.08)}
+.arow{display:flex;gap:12px;margin-top:22px;flex-wrap:wrap}
+/* buttons and controls */
+.btn{border:2.5px solid var(--ol);box-shadow:3px 3px 0 var(--shc);border-radius:14px}
+.btn:hover{transform:translate(-1px,-1px);box-shadow:5px 5px 0 var(--shc)}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--shc)}
+.btn.o{border:2.5px solid var(--ol);background:var(--card)}
+header .btn{box-shadow:3px 3px 0 #04201d}
+.chip{border:2px solid #ffffff40}
+.chip[aria-pressed=true]{border-color:var(--ol);box-shadow:3px 3px 0 #04201d}
+.search{border:2.5px solid var(--ol);box-shadow:4px 4px 0 #04201d}
+.tools select{border:2px solid #ffffff40}
+.kpis div{background:#ffffff12;border:2px solid #ffffff26;border-radius:16px;padding:10px 16px}
+/* cards & panels */
+.ev{border:2.5px solid var(--ol);border-radius:20px;box-shadow:5px 5px 0 var(--shc)}
+.ev:hover{transform:translate(-3px,-3px) rotate(-.4deg);box-shadow:8px 8px 0 var(--shc);border-color:var(--ol)}
+.ev .pos{border-bottom:2.5px solid var(--ol)}
+.badge,.kind,.mineflag{border:2px solid var(--ol);box-shadow:2px 2px 0 var(--shc)}
+.badge{transform:rotate(-3deg)}
+.bar{border:1.5px solid var(--ol);height:10px}
+.cal{border:2.5px solid var(--ol);box-shadow:5px 5px 0 var(--shc);background:var(--card)}
+.day.has{background:var(--soft)}
+.day.sel{border:2px solid var(--ol)}
+.nb{border:2px solid var(--ol);box-shadow:2px 2px 0 var(--shc)}
+.tk{border:2.5px solid var(--ol);box-shadow:4px 4px 0 var(--shc)}
+.tk .pos{border:2px solid var(--ol)}
+.plan{border:2.5px solid var(--ol);box-shadow:6px 6px 0 var(--shc)}
+.plan .tagx{border:2px solid var(--ol);transform:rotate(4deg)}
+.steps div{border:2.5px solid var(--ol);box-shadow:5px 5px 0 var(--shc);background:var(--card)}
+.steps div:nth-child(odd){transform:rotate(-.6deg)}.steps div:nth-child(even){transform:rotate(.6deg)}
+.steps b{border:2.5px solid var(--ol);box-shadow:3px 3px 0 var(--shc);transform:rotate(-6deg)}
+.si{border:2.5px solid var(--ol);box-shadow:4px 4px 0 var(--shc)}
+.empty{border:2.5px dashed var(--ol)}
+.team span{border:2px solid #ffffff40}
+.about .big{display:block}
+.slide{border:3px solid var(--ol);box-shadow:7px 7px 0 #04201d}
+.track{padding:0 8px 10px 0}
+.fnav button{border:2px solid #ffffff40}
+.dots2 button{border:1.5px solid #04201d}
+dialog{border:3px solid var(--ol);box-shadow:10px 10px 0 #04201d}
+label input,label select,label textarea{border:2px solid var(--line)}
+label input:focus,label select:focus,label textarea:focus{border-color:var(--ol);box-shadow:3px 3px 0 var(--teal)}
+.vbox{border:2.5px solid var(--ol);border-left-width:8px;border-left-color:var(--teal)}
+.pick button,.seg button{border:2.5px solid var(--line)}
+.pick button[aria-pressed=true]{border-color:var(--ol);box-shadow:4px 4px 0 var(--or)}
+.seg button[aria-pressed=true]{border-color:var(--ol)}
+.ticket{border:3px solid var(--ol);box-shadow:6px 6px 0 var(--shc)}
+footer{border-top:3px solid var(--ol)}
+.sec-h{align-items:center}
+@media(max-width:560px){.mini{width:52px;height:52px}.ev{box-shadow:4px 4px 0 var(--shc)}}
 [hidden]{display:none!important}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <defs>
+  <clipPath id="cc"><circle cx="100" cy="100" r="92"/></clipPath>
+ </defs>
+ <symbol id="s-sulaiman" viewBox="0 0 200 200"><g clip-path="url(#cc)">
+  <rect width="200" height="200" fill="#cdeaf6"/>
+  <circle cx="150" cy="58" r="20" fill="#f2a33a"/>
+  <path d="M-5 150 L30 112 L48 120 L70 84 L86 96 L104 62 L120 78 L136 70 L156 102 L176 96 L205 134 V200 H-5Z" fill="#b48a6a"/>
+  <path d="M104 62 L120 78 L136 70 L156 102 L176 96 L205 134 V200 H110 Z" fill="#94694d"/>
+  <path d="M70 84 L86 96 L80 118 L60 104Z M30 112 L48 120 L40 136Z" fill="#c9a281"/>
+  <rect x="96" y="48" width="16" height="14" fill="#fff" stroke="#14211f" stroke-width="2"/>
+  <path d="M94 49 Q104 38 114 49Z" fill="#fff" stroke="#14211f" stroke-width="2"/>
+  <rect x="102" y="54" width="4" height="8" fill="#14211f"/>
+  <path d="M-5 160 Q60 146 100 156 T205 150 V200 H-5Z" fill="#15796d"/>
+  <g fill="#0b4f4a"><rect x="20" y="160" width="14" height="18"/><rect x="40" y="154" width="10" height="24"/><rect x="140" y="156" width="16" height="22"/><rect x="162" y="160" width="10" height="18"/></g>
+  <path d="M-5 176 H205 V200 H-5Z" fill="#0b4f4a"/>
+ </g></symbol>
+ <symbol id="s-burana" viewBox="0 0 200 200"><g clip-path="url(#cc)">
+  <rect width="200" height="200" fill="#fde7c2"/>
+  <path d="M-5 120 L34 78 L56 96 L84 60 L112 92 L140 66 L176 104 L205 86 V200 H-5Z" fill="#9fb7c9"/>
+  <path d="M34 78 L44 88 L38 90 L30 86Z M84 60 L96 74 L88 76 L78 70Z M140 66 L152 78 L144 80 L134 74Z" fill="#fff"/>
+  <path d="M-5 160 Q100 132 205 160 V200 H-5Z" fill="#8fb36a"/>
+  <path d="M-5 172 Q100 150 205 172 V200 H-5Z" fill="#6f9a4c"/>
+  <path d="M82 152 L88 52 H112 L118 152Z" fill="#c9814a" stroke="#14211f" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M100 52 H112 L118 152 H100Z" fill="#a8642f"/>
+  <g stroke="#7d4520" stroke-width="2"><path d="M86 80 H114"/><path d="M85 100 H115"/><path d="M84 122 H116"/><path d="M87 64 H113"/></g>
+  <path d="M86 52 Q100 40 114 52Z" fill="#c9814a" stroke="#14211f" stroke-width="2.5"/>
+  <rect x="96" y="92" width="8" height="14" rx="4" fill="#14211f"/>
+  <path d="M70 152 H130 L136 162 H64Z" fill="#b5a07c" stroke="#14211f" stroke-width="2"/>
+ </g></symbol>
+ <symbol id="s-tunduk" viewBox="0 0 200 200">
+  <circle cx="100" cy="100" r="92" fill="#e85f4c"/>
+  <circle cx="100" cy="100" r="70" fill="none" stroke="#f2a33a" stroke-width="10"/>
+  <g fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round">
+   <path d="M44 72 Q100 112 156 72"/><path d="M44 128 Q100 88 156 128"/>
+   <path d="M72 44 Q112 100 72 156"/><path d="M128 44 Q88 100 128 156"/>
+  </g>
+  <circle cx="100" cy="100" r="70" fill="none" stroke="#fff" stroke-width="4"/>
+ </symbol>
+ <symbol id="s-kalpak" viewBox="0 0 200 200">
+  <circle cx="100" cy="100" r="92" fill="#15796d"/>
+  <path d="M56 140 Q62 70 100 44 Q138 70 144 140Z" fill="#ffffff" stroke="#14211f" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M46 140 H154 L148 156 H52Z" fill="#14211f"/>
+  <path d="M100 52 V132 M78 82 Q100 96 122 82 M70 112 Q100 128 130 112" fill="none" stroke="#14211f" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="100" cy="42" r="6" fill="#e85f4c" stroke="#14211f" stroke-width="2"/>
+ </symbol>
+</svg>
 <header><div class="wrap">
   <a class="logo" href="#top"><svg width="38" height="30" viewBox="0 0 38 30" aria-hidden="true"><circle cx="11" cy="10" r="9" fill="#f2a33a"/><circle cx="26" cy="11" r="9" fill="#e85f4c" opacity=".9"/><circle cx="18" cy="20" r="9" fill="#15796d" opacity=".95"/></svg>Birge</a>
   <nav><a href="#list">Календарь</a><a href="#my">Мой календарь<b id="myCnt" hidden></b></a><a href="#plans">Тарифы</a><a href="#how">Как это работает</a><a href="#mod" id="modLink" hidden>Модерация</a></nav>
@@ -267,9 +384,8 @@ fieldset{border:0;padding:0;margin:0}
 </div></header>
 
 <section class="band hero" id="top">
-  <i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i>
   <div class="wrap">
-  <h1>Все молодёжные события Кыргызстана</h1>
+  <div class="hgrid"><div class="htxt"><h1>Все молодёжные события Кыргызстана</h1>
   <p>Волонтёрство и досуг по датам. Без рекламы и спама: каждый пост мы проверяем вручную.</p>
   <div class="tools">
     <label class="search" for="q" aria-label="Поиск"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5d7570" stroke-width="2.5"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" type="search" placeholder="Найти проект или событие"></label>
@@ -278,7 +394,13 @@ fieldset{border:0;padding:0;margin:0}
     <select id="topic" aria-label="Тема"></select>
   </div>
   <div class="kpis"><div><b id="kN">0</b><span>событий впереди</span></div><div><b id="kV">0</b><span>мест для волонтёров</span></div><div><b id="kC">0</b><span>городов</span></div></div>
-</div></section>
+</div>
+  <div class="stickers" aria-hidden="true">
+    <figure class="stk big" style="--r:-6deg;--d:0s"><svg viewBox="0 0 200 200"><use href="#s-sulaiman"/></svg><figcaption>Сулайман-Тоо</figcaption></figure>
+    <figure class="stk big bu" style="--r:5deg;--d:-2s"><svg viewBox="0 0 200 200"><use href="#s-burana"/></svg><figcaption>Бурана</figcaption></figure>
+    <figure class="stk sm" style="--r:12deg;--d:-4s"><svg viewBox="0 0 200 200"><use href="#s-tunduk"/></svg></figure>
+    <figure class="stk sm k" style="--r:-10deg;--d:-1s"><svg viewBox="0 0 200 200"><use href="#s-kalpak"/></svg></figure>
+  </div></div></div></section>
 
 <section class="feat" id="feat" hidden><div class="wrap">
   <div class="fh"><h2>Главные события</h2><div class="fnav"><button id="fPrev" aria-label="Предыдущий баннер">‹</button><button id="fNext" aria-label="Следующий баннер">›</button></div></div>
@@ -300,7 +422,7 @@ fieldset{border:0;padding:0;margin:0}
 </div></section>
 
 <section class="band my" id="my"><div class="wrap">
-  <div class="sec-h reveal"><div><h2>Мой календарь</h2><p>Все мероприятия, на которые вы зарегистрировались, с личными кодами участника.</p></div></div>
+  <div class="sec-h reveal"><div><h2>Мой календарь</h2><p>Все мероприятия, на которые вы зарегистрировались, с личными кодами участника.</p></div><span class="mini" style="--r:-7deg" aria-hidden="true"><svg viewBox="0 0 200 200"><use href="#s-kalpak"/></svg></span></div>
   <div class="main">
     <aside class="cal">
       <div class="hd"><button class="nb" data-nav="-1" data-cal="my" aria-label="Предыдущий месяц">‹</button><b id="mmon"></b><button class="nb" data-nav="1" data-cal="my" aria-label="Следующий месяц">›</button></div>
@@ -311,7 +433,7 @@ fieldset{border:0;padding:0;margin:0}
 </div></section>
 
 <section class="band" id="plans"><div class="wrap">
-  <div class="sec-h reveal"><div><h2>Разместить свой ивент</h2><p>Публикуйте разово или оформите подписку, если проводите события регулярно. Каждый ивент проходит ручную проверку.</p></div></div>
+  <div class="sec-h reveal"><div><h2>Разместить свой ивент</h2><p>Публикуйте разово или оформите подписку, если проводите события регулярно. Каждый ивент проходит ручную проверку.</p></div><span class="mini" style="--r:6deg" aria-hidden="true"><svg viewBox="0 0 200 200"><use href="#s-burana"/></svg></span></div>
   <div class="plans reveal">
     <div class="plan"><h3>Разово</h3><div class="pr">Оплата за одно событие · цена появится с запуском оплаты</div>
       <ul><li>1 ивент в календаре</li><li>Постер и полное описание</li><li>Регистрация участников с личными кодами</li><li>Список зарегистрированных</li></ul>
@@ -331,7 +453,7 @@ fieldset{border:0;padding:0;margin:0}
 </div></section>
 
 <section class="band" id="how"><div class="wrap">
-  <div class="sec-h reveal"><h2>Как это работает</h2></div>
+  <div class="sec-h reveal"><h2>Как это работает</h2><span class="mini" style="--r:8deg" aria-hidden="true"><svg viewBox="0 0 200 200"><use href="#s-tunduk"/></svg></span></div>
   <div class="steps reveal">
     <div><b>1</b><h3>Публикация</h3><p>Организатор добавляет ивент с постером, разово или по подписке.</p></div>
     <div><b>2</b><h3>Проверка</h3><p>Команда вручную проверяет: это реальное событие, а не реклама.</p></div>
@@ -341,7 +463,7 @@ fieldset{border:0;padding:0;margin:0}
 </div></section>
 
 <section class="band about" id="about"><div class="wrap ab reveal">
-  <div class="big">Birge<small>по-кыргызски значит «вместе»</small></div>
+  <div class="big">Birge<small>по-кыргызски значит «вместе»</small><div class="arow" aria-hidden="true"><span class="mini" style="--r:-8deg"><svg viewBox="0 0 200 200"><use href="#s-sulaiman"/></svg></span><span class="mini" style="--r:4deg"><svg viewBox="0 0 200 200"><use href="#s-burana"/></svg></span><span class="mini" style="--r:-3deg"><svg viewBox="0 0 200 200"><use href="#s-tunduk"/></svg></span><span class="mini" style="--r:9deg"><svg viewBox="0 0 200 200"><use href="#s-kalpak"/></svg></span></div></div>
   <div>
     <h2>От создателей Echo Osh</h2>
     <p>Мы организовали много мероприятий и знаем: найти доверенных волонтёров и участников сложно, анонсы тонут в пабликах среди рекламы. Birge объединяет молодёжь из разных городов, сёл и вузов, а клубам, НКО и инициативам помогает находить друг друга.</p>
