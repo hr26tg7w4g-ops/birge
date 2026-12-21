@@ -573,10 +573,18 @@ footer{border-top:3px solid var(--ol)}
       <label id="aNameL" hidden><span id="aNameT">Имя</span><input id="aName" maxlength="60" autocomplete="name"></label>
       <label id="aPhoneL">Номер телефона<input id="aPhone" type="tel" inputmode="tel" required maxlength="24" placeholder="+996 700 123 456" autocomplete="tel"></label>
       <label id="aEmailL" hidden>Почта<input id="aEmail" type="email" autocomplete="email"></label>
-      <label>Пароль<input id="aPass" type="password" required minlength="6" autocomplete="current-password"></label>
+      <label id="aPassL">Пароль<input id="aPass" type="password" required minlength="6" autocomplete="current-password"></label>
       <button class="btn g" id="aSend">Войти</button>
       <button type="button" id="aAlt" style="border:0;background:none;color:var(--mut);text-decoration:underline;min-height:44px">Войти по почте</button>
       <button type="button" id="aForgot" hidden style="border:0;background:none;color:var(--mut);text-decoration:underline;min-height:44px">Забыли пароль?</button>
+    </form>
+    <form id="fCode" hidden style="grid-template-columns:minmax(0,1fr)">
+      <div><b>1. Получите код в Telegram</b><p style="margin:4px 0 10px;color:var(--mut)">Номер <span id="cPhone"></span>. Откройте бота, нажмите «Запустить», затем «Поделиться номером».</p>
+      <a class="btn" id="cLink" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none">Открыть Telegram</a></div>
+      <label><b>2. Введите код из бота</b><input id="cCode" inputmode="numeric" autocomplete="one-time-code" required maxlength="9" placeholder="000000"></label>
+      <label><b id="cPassT">3. Придумайте пароль</b><input id="cPass" type="password" required minlength="6" maxlength="72" autocomplete="new-password"></label>
+      <button class="btn g" id="cSend">Готово</button>
+      <button type="button" id="cBack" style="border:0;background:none;color:var(--mut);text-decoration:underline;min-height:44px">Изменить номер</button>
     </form>
   </div>
 </dialog>
@@ -942,6 +950,7 @@ async function load(){
   }
   S.live=true;$('#mode').textContent='';render();if($('#dEv').open)updReg();
 }
+let resumed=false;
 async function setUser(u){
   S.me=u?.id||null;S.admin=false;
   if(S.me){const a=await sb.rpc('is_admin');S.admin=!!a.data}
@@ -950,9 +959,11 @@ async function setUser(u){
   $('#who').textContent=S.me?(S.name||S.phone||u.email)+(S.admin?' · админ':S.org?' · организатор':''):'';
   await load();
   if(S.me&&wantAdd){wantAdd=false;openAdd()}
+  if(!S.me&&!resumed&&store.get('tg',null)&&!document.querySelector('dialog[open]')&&resumeCode())$('#dAuth').showModal();
+  resumed=true;
 }
 // auth dialog
-// Вход по номеру без СМС: номер превращается во внутренний логин, письма на него не уходят
+// Вход по номеру: номер превращается во внутренний логин, письма на него не уходят
 const PHONE_HOST='hr26tg7w4g-ops.github.io';
 function normPhone(v){let d=v.replace(/\D/g,'');const intl=v.trim().startsWith('+');
   if(!intl&&d.length==10&&d[0]=='0')d='996'+d.slice(1);else if(!intl&&d.length==9)d='996'+d;
@@ -960,14 +971,46 @@ function normPhone(v){let d=v.replace(/\D/g,'');const intl=v.trim().startsWith('
   return intl&&d.length>=10&&d.length<=15?d:''}
 let authMode='in',authRole='guest',byMail=false,authBusy=false;
 const setRole=r=>{authRole=r;$$('#aRole button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.r==r));$('#aNameT').textContent=r=='org'?'Имя или название организации':'Имя'};
-function setMail(on){byMail=on;$('#aEmailL').hidden=!on;$('#aEmail').required=on;$('#aPhoneL').hidden=on;$('#aPhone').required=!on;$('#aAlt').textContent=on?'Войти по номеру телефона':'Войти по почте';$('#aForgot').hidden=!on}
-function openAuth(msg,mode='in',role='guest'){$('#aMsg').textContent=msg||'Записывайтесь на события и добавляйте свои';setRole(role);setAuthMode(mode);$('#dAuth').showModal()}
-function setAuthMode(m){authMode=m;const up=m=='up';setMail(false);$$('#aTabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m==m));$('#aNameL').hidden=!up;$('#aRoleL').hidden=!up;$('#aAlt').hidden=up;$('#aName').required=up;$('#aSend').textContent=up?'Создать аккаунт':'Войти';$('#aPass').autocomplete=up?'new-password':'current-password'}
+function setMail(on){byMail=on;$('#aEmailL').hidden=!on;$('#aEmail').required=on;$('#aPhoneL').hidden=on;$('#aPhone').required=!on;$('#aAlt').textContent=on?'Войти по номеру телефона':'Войти по почте'}
+function openAuth(msg,mode='in',role='guest'){$('#aMsg').textContent=msg||'Записывайтесь на события и добавляйте свои';setRole(role);setAuthMode(mode);resumeCode();$('#dAuth').showModal()}
+function setAuthMode(m){authMode=m;const up=m=='up',login=m=='in';setMail(false);showCode(false);
+  $$('#aTabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m==m));$('#aNameL').hidden=!up;$('#aRoleL').hidden=!up;$('#aName').required=up;
+  $('#aPassL').hidden=!login;$('#aPass').required=login;$('#aAlt').hidden=!login;$('#aForgot').hidden=!login;
+  $('#aSend').textContent=login?'Войти':'Получить код в Telegram'}
+// подтверждение номера через Telegram-бота; пароль не сохраняем, только номер заявки
+function resumeCode(){const t=store.get('tg',null);if(!t)return false;if(t.till<Date.now()){dropCode();return false}setAuthMode(t.purpose);openCode(t);return true}
+const showCode=on=>{$('#fAuth').hidden=on;$('#fCode').hidden=!on;$('#aTabs').hidden=on};
+const TG_ERR={phone:'Проверьте номер телефона',setup:'Подтверждение пока не работает, попробуйте позже',limit:'Слишком много попыток, подождите час',exists:'Этот номер уже зарегистрирован, войдите',nouser:'Такого номера нет, зарегистрируйтесь',
+  expired:'Время вышло, начните заново',nocode:'Сначала получите код в Telegram',attempts:'Слишком много неверных кодов, начните заново',code:'Неверный код',password:'Пароль: от 6 символов'};
+async function tgCall(body){
+  try{const r=await fetch(CFG.url+'/functions/v1/tg',{method:'POST',headers:{'content-type':'application/json',apikey:CFG.anonKey},body:JSON.stringify(body)});
+    const d=await r.json();return r.ok&&!d.error?d:{error:d.error||'server'}}catch{return{error:'net'}}}
+const tgMsg=e=>TG_ERR[e]||(e=='net'?'Нет связи, попробуйте ещё раз':'Не получилось, попробуйте ещё раз');
+function openCode(t){showCode(true);$('#cPhone').textContent='+'+t.phone;$('#cLink').href=t.link;$('#cPassT').textContent=t.purpose=='reset'?'3. Придумайте новый пароль':'3. Придумайте пароль'}
+const dropCode=()=>store.set('tg',null);
+async function startCode(phone,purpose){
+  const res=await tgCall({action:'start',phone,purpose});
+  if(res.error){toast(tgMsg(res.error));if(res.error=='exists')setAuthMode('in');if(res.error=='nouser')setAuthMode('up');return}
+  const t={id:res.id,link:res.link,phone,purpose,name:$('#aName').value.trim(),role:authRole,add:wantAdd,till:Date.now()+15*6e4};
+  store.set('tg',t);$('#fCode').reset();openCode(t)}
+$('#cBack').onclick=()=>{const t=store.get('tg',null);dropCode();setAuthMode(t?.purpose||'up')};
+$('#fCode').onsubmit=async e=>{
+  e.preventDefault();const t=store.get('tg',null);if(!t||t.till<Date.now()){dropCode();setAuthMode('up');toast(TG_ERR.expired);return}
+  const password=$('#cPass').value;$('#cSend').disabled=true;
+  const res=await tgCall({action:'finish',id:t.id,code:$('#cCode').value.replace(/\D/g,''),password,name:t.name,role:t.role});
+  if(res.error){$('#cSend').disabled=false;toast(tgMsg(res.error));if(['expired','attempts','exists','nouser'].includes(res.error)){dropCode();setAuthMode(res.error=='exists'?'in':t.purpose)}return}
+  dropCode();authBusy=true;if(t.add)wantAdd=true;let err;
+  try{({error:err}=await sb.auth.signInWithPassword({email:t.phone+'@'+PHONE_HOST,password}))}catch(x){err=x}
+  $('#cSend').disabled=false;authBusy=false;$('#fCode').reset();
+  if(err){setAuthMode('in');$('#aPhone').value='+'+t.phone;toast('Номер подтверждён, теперь войдите');return}
+  $('#dAuth').close();$('#fAuth').reset();toast(t.purpose=='reset'?'Пароль изменён':'Номер подтверждён, добро пожаловать!');
+};
 $('#aTabs').onclick=e=>{const b=e.target.closest('[data-m]');if(b)setAuthMode(b.dataset.m)};
 $('#aRole').onclick=e=>{const b=e.target.closest('[data-r]');if(b)setRole(b.dataset.r)};
 $('#aAlt').onclick=()=>setMail(!byMail);
 // сброс пароля: только для аккаунтов с настоящей почтой
 $('#aForgot').onclick=async()=>{
+  if(!byMail){setAuthMode('reset');toast('Введите номер, пришлём код в Telegram');return}
   const f=$('#aEmail');if(!f.value.trim()||!f.checkValidity()){toast('Сначала впишите свою почту');f.focus();return}
   const b=$('#aForgot');b.disabled=true;let error;
   try{({error}=await sb.auth.resetPasswordForEmail(f.value.trim(),{redirectTo:location.origin+location.pathname}))}catch(e){error=e}
@@ -990,9 +1033,10 @@ $('#beOrg').onclick=async()=>{
 $('#fAuth').onsubmit=async e=>{
   e.preventDefault();const password=$('#aPass').value,phone=byMail?'':normPhone($('#aPhone').value);
   if(!byMail&&!phone){toast('Проверьте номер: например, +996 700 123 456');$('#aPhone').focus();return}
+  if(authMode!='in'){$('#aSend').disabled=true;await startCode(phone,authMode=='reset'?'reset':'signup');$('#aSend').disabled=false;return}
   const email=byMail?$('#aEmail').value.trim():phone+'@'+PHONE_HOST;
   authBusy=true;$('#aSend').disabled=true;let res;
-  try{res=authMode=='up'?await sb.auth.signUp({email,password,options:{data:{name:$('#aName').value.trim(),phone:'+'+phone,role:authRole}}}):await sb.auth.signInWithPassword({email,password})}
+  try{res=await sb.auth.signInWithPassword({email,password})}
   catch(err){res={error:{message:'Нет связи, попробуйте ещё раз'}}}
   $('#aSend').disabled=false;
   if(res.error||!res.data.session){authBusy=false;const m=res.error?.message||'';
