@@ -136,3 +136,27 @@ where not exists (select 1 from public.events where contact = 'пример');
 -- insert into public.admins (user_id) select id from auth.users where email = 'ваша@почта.com';
 -- Если регистрировались по номеру телефона (цифры с кодом страны, без плюса):
 -- insert into public.admins (user_id) select id from auth.users where email = '996700123456@hr26tg7w4g-ops.github.io';
+
+-- Коды подтверждения номера через Telegram. Доступ только у функции supabase/functions/tg.
+create table if not exists public.phone_codes (
+  id uuid primary key default gen_random_uuid(),
+  phone text not null,
+  purpose text not null check (purpose in ('signup','reset')),
+  nonce text not null unique,
+  chat_id bigint,
+  code_hash text,
+  attempts int not null default 0,
+  ip text,
+  created_at timestamptz not null default now(),
+  expires_at timestamptz not null
+);
+alter table public.phone_codes enable row level security;
+revoke all on public.phone_codes from anon, authenticated;
+grant select, insert, update, delete on public.phone_codes to service_role;
+
+create or replace function public.uid_by_email(e text) returns uuid
+language sql stable security definer set search_path = '' as $$
+  select id from auth.users where email = lower(e) limit 1;
+$$;
+revoke execute on function public.uid_by_email(text) from public, anon, authenticated;
+grant execute on function public.uid_by_email(text) to service_role;
