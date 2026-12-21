@@ -237,3 +237,67 @@ begin
 end $$;
 revoke execute on function public.submit_paid_event(jsonb,jsonb), public.pay_sent(uuid), public.pay_mark(uuid,uuid,boolean) from public, anon;
 grant execute on function public.submit_paid_event(jsonb,jsonb), public.pay_sent(uuid), public.pay_mark(uuid,uuid,boolean) to authenticated;
+
+-- Чеки об оплате: скриншот в закрытом хранилище и номер операции
+create table if not exists public.pay_receipts (
+  event_id uuid not null,
+  user_id uuid not null,
+  op text not null check (op ~ '^[0-9A-ZА-ЯЁ]{4,40}$'),
+  file text not null,
+  rejected boolean not null default false,
+  created_at timestamptz not null default now(),
+  primary key (event_id, user_id),
+  foreign key (event_id, user_id) references public.regs (event_id, user_id) on delete cascade
+);
+-- один номер операции нельзя использовать на событии дважды (отклонённые чеки не мешают)
+create unique index if not exists pay_receipts_op on public.pay_receipts (event_id, op) where not rejected;
+alter table public.pay_receipts enable row level security;
+revoke all on public.pay_receipts from anon, authenticated;
+grant select on public.pay_receipts to authenticated;
+drop policy if exists "receipts read" on public.pay_receipts;
+create policy "receipts read" on public.pay_receipts for select to authenticated
+  using (user_id = auth.uid() or public.is_admin()
+    or exists(select 1 from public.events e where e.id = event_id and e.owner = auth.uid()));
+
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('receipts', 'receipts', false, 3145728, array['image/jpeg'])
+on conflict (id) do nothing;
+-- путь файла: <участник>/<событие>/<имя>.jpg
+drop policy if exists "receipts upload" on storage.objects;
+create policy "receipts upload" on storage.objects for insert to authenticated
+  with check (bucket_id = 'receipts' and (storage.foldername(name))[1] = auth.uid()::text
+    and exists(select 1 from public.regs r where r.user_id = auth.uid() and r.pay = 'none' and r.event_id::text = (storage.foldername(objects.name))[2]));
+drop policy if exists "receipts view" on storage.objects;
+create policy "receipts view" on storage.objects for select to authenticated
+  using (bucket_id = 'receipts' and ((storage.foldername(name))[1] = auth.uid()::text or public.is_admin()
+    or exists(select 1 from public.events e where e.owner = auth.uid() and e.id::text = (storage.foldername(objects.name))[2])));
+
+-- Участник отправляет чек. Без чека отметить оплату нельзя. Ответ: ok, dup (номер уже использован), no
+create or replace function public.submit_receipt(ev uuid, op_no text, file text) returns text
+language plpgsql security definer set search_path = '' as $$
+declare me uuid := auth.uid(); o text := translate(upper(regexp_replace(op_no, '[^0-9A-Za-zА-Яа-яЁё]', '', 'g')), 'АВЕКМНОРСТУХ', 'ABEKMHOPCTYX'); -- похожие русские буквы = латинские
+begin
+  if me is null or o !~ '^[0-9A-ZА-ЯЁ]{4,40}$' or submit_receipt.file not like me || '/' || ev || '/%'
+    or not exists(select 1 from storage.objects s where s.bucket_id = 'receipts' and s.name = submit_receipt.file) then return 'no'; end if;
+  perform 1 from public.regs r join public.events e on e.id = r.event_id
+    where r.event_id = ev and r.user_id = me and r.pay = 'none' and e.price > 0 for update of r;
+  if not found then return 'no'; end if;
+  insert into public.pay_receipts (event_id, user_id, op, file) values (ev, me, o, submit_receipt.file)
+    on conflict (event_id, user_id) do update set op = excluded.op, file = excluded.file, rejected = false, created_at = now();
+  update public.regs r set pay = 'sent' where r.event_id = ev and r.user_id = me;
+  return 'ok';
+exception when unique_violation then return 'dup';
+end $$;
+drop function if exists public.pay_sent(uuid);
+
+create or replace function public.pay_mark(ev uuid, usr uuid, ok boolean) returns boolean
+language plpgsql security definer set search_path = '' as $$
+begin
+  if not exists(select 1 from public.events e where e.id = ev and e.price > 0 and (e.owner = auth.uid() or public.is_admin())) then return false; end if;
+  update public.regs r set pay = case when ok then 'paid' else 'none' end where r.event_id = ev and r.user_id = usr;
+  if not found then return false; end if;
+  update public.pay_receipts p set rejected = not ok where p.event_id = ev and p.user_id = usr;
+  return true;
+end $$;
+revoke execute on function public.submit_receipt(uuid,text,text) from public, anon;
+grant execute on function public.submit_receipt(uuid,text,text) to authenticated;
