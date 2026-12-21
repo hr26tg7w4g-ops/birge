@@ -161,3 +161,79 @@ language sql stable security definer set search_path = '' as $$
 $$;
 revoke execute on function public.uid_by_email(text) from public, anon, authenticated;
 grant execute on function public.uid_by_email(text) to service_role;
+
+-- Платные и бесплатные события. Деньги идут напрямую организатору, Birge их не принимает.
+alter table public.events add column if not exists price int not null default 0;
+alter table public.events drop constraint if exists events_price_ok;
+alter table public.events add constraint events_price_ok check (price between 0 and 1000000 and (kind = 'fun' or price = 0));
+
+-- none = не оплачено, sent = участник отметил перевод, paid = организатор подтвердил
+alter table public.regs add column if not exists pay text not null default 'none';
+alter table public.regs drop constraint if exists regs_pay_ok;
+alter table public.regs add constraint regs_pay_ok check (pay in ('none','sent','paid'));
+
+-- Реквизиты отдельно от событий: их видят только записавшиеся, организатор и администраторы.
+-- После отправки организатор поменять их не может, чтобы не подменил после проверки.
+create table if not exists public.event_pay (
+  event_id uuid primary key references public.events on delete cascade,
+  methods jsonb not null check (jsonb_typeof(methods) = 'array' and jsonb_array_length(methods) between 1 and 3 and length(methods::text) < 1500)
+);
+alter table public.event_pay enable row level security;
+revoke all on public.event_pay from anon, authenticated;
+grant select, insert, update on public.event_pay to authenticated;
+
+drop policy if exists "pay read" on public.event_pay;
+create policy "pay read" on public.event_pay for select to authenticated
+  using (public.is_admin()
+    or exists(select 1 from public.events e where e.id = event_id and e.owner = auth.uid())
+    or exists(select 1 from public.regs r where r.event_id = event_pay.event_id and r.user_id = auth.uid()));
+drop policy if exists "pay add" on public.event_pay;
+create policy "pay add" on public.event_pay for insert to authenticated
+  with check (public.is_admin()
+    or exists(select 1 from public.events e where e.id = event_id and e.owner = auth.uid() and e.status = 'pending'));
+drop policy if exists "pay edit" on public.event_pay;
+create policy "pay edit" on public.event_pay for update to authenticated
+  using (public.is_admin()) with check (public.is_admin());
+
+-- Записаться сразу «оплаченным» нельзя; отменить запись после перевода тоже (сначала организатор снимает отметку)
+drop policy if exists "regs add" on public.regs;
+create policy "regs add" on public.regs for insert to authenticated
+  with check (user_id = auth.uid() and pay = 'none'
+    and exists(select 1 from public.events e where e.id = event_id and e.status = 'approved'));
+drop policy if exists "regs cancel" on public.regs;
+create policy "regs cancel" on public.regs for delete to authenticated
+  using ((user_id = auth.uid() and pay = 'none') or public.is_admin());
+
+-- Событие и реквизиты сохраняются вместе или не сохраняются совсем. Права проверяют правила таблиц.
+create or replace function public.submit_paid_event(ev jsonb, pay jsonb) returns uuid
+language plpgsql security invoker set search_path = '' as $$
+declare i uuid := gen_random_uuid();
+begin
+  insert into public.events (id,owner,status,title,kind,topic,city,date,start_time,place,descr,org,contact,need,cap,q,plan,poster,vol,price)
+  select i, auth.uid(), 'pending', x.title, x.kind, x.topic, x.city, x.date, x.start_time, x.place, x.descr, x.org, x.contact,
+    0, coalesce(x.cap,0), x.q, x.plan, x.poster, null, x.price
+  from jsonb_populate_record(null::public.events, ev) x;
+  insert into public.event_pay (event_id, methods) values (i, pay);
+  return i;
+end $$;
+
+-- Участник: «Я оплатил»
+create or replace function public.pay_sent(ev uuid) returns boolean
+language plpgsql security definer set search_path = '' as $$
+begin
+  update public.regs r set pay = 'sent' where r.event_id = ev and r.user_id = auth.uid() and r.pay = 'none'
+    and exists(select 1 from public.events e where e.id = ev and e.price > 0);
+  return found;
+end $$;
+
+-- Организатор события или администратор: подтвердить оплату или снять отметку
+create or replace function public.pay_mark(ev uuid, usr uuid, ok boolean) returns boolean
+language plpgsql security definer set search_path = '' as $$
+begin
+  update public.regs r set pay = case when ok then 'paid' else 'none' end
+  where r.event_id = ev and r.user_id = usr
+    and exists(select 1 from public.events e where e.id = ev and e.price > 0 and (e.owner = auth.uid() or public.is_admin()));
+  return found;
+end $$;
+revoke execute on function public.submit_paid_event(jsonb,jsonb), public.pay_sent(uuid), public.pay_mark(uuid,uuid,boolean) from public, anon;
+grant execute on function public.submit_paid_event(jsonb,jsonb), public.pay_sent(uuid), public.pay_mark(uuid,uuid,boolean) to authenticated;
