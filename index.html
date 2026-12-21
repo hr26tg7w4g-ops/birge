@@ -579,10 +579,11 @@ footer{border-top:3px solid var(--ol)}
       <button type="button" id="aForgot" hidden style="border:0;background:none;color:var(--mut);text-decoration:underline;min-height:44px">Забыли пароль?</button>
     </form>
     <form id="fCode" hidden style="grid-template-columns:minmax(0,1fr)">
-      <div><b>1. Получите код в Telegram</b><p style="margin:4px 0 10px;color:var(--mut)">Код сам не придёт, его нужно взять у бота. Откройте бота, нажмите <b>«Запустить»</b>, затем <b>«Поделиться номером»</b>. Номер: <span id="cPhone"></span>.</p>
+      <div id="cSent"><b>Код отправлен в Telegram</b><p style="margin:4px 0 0;color:var(--mut)">Откройте Telegram с номером <span class="cPhone"></span>, код придёт сам.</p></div>
+      <div id="cBot"><b>Возьмите код у бота</b><p style="margin:4px 0 10px;color:var(--mut)">Откройте бота, нажмите <b>«Запустить»</b>, затем <b>«Поделиться номером»</b>. Номер: <span class="cPhone"></span>.</p>
       <a class="btn" id="cLink" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none">Открыть бота в Telegram</a></div>
-      <label><b>2. Введите код из бота</b><input id="cCode" inputmode="numeric" autocomplete="one-time-code" required maxlength="9" placeholder="000000"></label>
-      <label><b id="cPassT">3. Придумайте пароль</b><input id="cPass" type="password" required minlength="6" maxlength="72" autocomplete="new-password"></label>
+      <label>Код из Telegram<input id="cCode" inputmode="numeric" autocomplete="one-time-code" required maxlength="9" placeholder="000000"></label>
+      <label id="cPassL"><span id="cPassT">Пароль</span><input id="cPass" type="password" required minlength="6" maxlength="72" autocomplete="new-password"></label>
       <button class="btn g" id="cSend">Готово</button>
       <button type="button" id="cBack" style="border:0;background:none;color:var(--mut);text-decoration:underline;min-height:44px">Изменить номер</button>
     </form>
@@ -975,36 +976,43 @@ function setMail(on){byMail=on;$('#aEmailL').hidden=!on;$('#aEmail').required=on
 function openAuth(msg,mode='in',role='guest'){$('#aMsg').textContent=msg||'Записывайтесь на события и добавляйте свои';setRole(role);setAuthMode(mode);resumeCode();$('#dAuth').showModal()}
 function setAuthMode(m){authMode=m;const up=m=='up',login=m=='in';setMail(false);showCode(false);
   $$('#aTabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m==m));$('#aNameL').hidden=!up;$('#aRoleL').hidden=!up;$('#aName').required=up;
-  $('#aPassL').hidden=!login;$('#aPass').required=login;$('#aAlt').hidden=!login;$('#aForgot').hidden=!login;
-  $('#aSend').textContent=login?'Войти':'Получить код'}
+  $('#aPassL').hidden=m=='reset';$('#aPass').required=m!='reset';$('#aPass').autocomplete=up?'new-password':'current-password';$('#aAlt').hidden=!login;$('#aForgot').hidden=!login;
+  $('#aSend').textContent=login?'Войти':up?'Зарегистрироваться':'Получить код'}
 // подтверждение номера через Telegram-бота; пароль не сохраняем, только номер заявки
-function resumeCode(){const t=store.get('tg',null);if(!t)return false;if(t.till<Date.now()){dropCode();return false}setAuthMode(t.purpose);openCode(t);return true}
+function resumeCode(){const t=store.get('tg',null);if(!t)return false;if(t.till<Date.now()||(t.link&&t.purpose=='signup')){dropCode();return false}setAuthMode(t.purpose);openCode(t);return true}
 const showCode=on=>{$('#fAuth').hidden=on;$('#fCode').hidden=!on;$('#aTabs').hidden=on};
-const TG_ERR={phone:'Проверьте номер телефона',setup:'Подтверждение пока не работает, попробуйте позже',limit:'Слишком много попыток, подождите час',exists:'Этот номер уже зарегистрирован, войдите',nouser:'Такого номера нет, зарегистрируйтесь',
-  expired:'Время вышло, начните заново',nocode:'Сначала получите код в Telegram',attempts:'Слишком много неверных кодов, начните заново',code:'Неверный код',password:'Пароль: от 6 символов'};
+const TG_ERR={phone:'Проверьте номер телефона',setup:'Подтверждение пока не работает, попробуйте позже',limit:'Слишком много попыток, попробуйте позже',notg:'На этом номере нет Telegram, код отправить некуда',exists:'Этот номер уже зарегистрирован, войдите',nouser:'Такого номера нет, зарегистрируйтесь',
+  expired:'Время вышло, начните заново',nocode:'Сначала получите код у бота',attempts:'Слишком много неверных кодов, начните заново',code:'Неверный код',password:'Пароль: от 6 символов'};
 async function tgCall(body){
   try{const r=await fetch(CFG.url+'/functions/v1/tg',{method:'POST',headers:{'content-type':'application/json',apikey:CFG.anonKey},body:JSON.stringify(body)});
     const d=await r.json();return r.ok&&!d.error?d:{error:d.error||'server'}}catch{return{error:'net'}}}
 const tgMsg=e=>TG_ERR[e]||(e=='net'?'Нет связи, попробуйте ещё раз':'Не получилось, попробуйте ещё раз');
-function openCode(t){showCode(true);$('#cPhone').textContent='+'+t.phone;$('#cLink').href=t.link;$('#cPassT').textContent=t.purpose=='reset'?'3. Придумайте новый пароль':'3. Придумайте пароль'}
+let newPass=''; // пароль из формы держим только в памяти страницы
+function openCode(t){showCode(true);$$('.cPhone').forEach(x=>x.textContent='+'+t.phone);$('#cSent').hidden=!!t.link;$('#cBot').hidden=!t.link;if(t.link)$('#cLink').href=t.link;
+  $('#cPassL').hidden=!!newPass;$('#cPass').required=!newPass;$('#cPassT').textContent=t.purpose=='reset'?'Новый пароль':'Пароль'}
 const dropCode=()=>store.set('tg',null);
 async function startCode(phone,purpose){
   const res=await tgCall({action:'start',phone,purpose});
   if(res.error){toast(tgMsg(res.error));if(res.error=='exists')setAuthMode('in');if(res.error=='nouser')setAuthMode('up');return}
-  const t={id:res.id,link:res.link,phone,purpose,name:$('#aName').value.trim(),role:authRole,add:wantAdd,till:Date.now()+15*6e4};
+  newPass=purpose=='signup'?$('#aPass').value:'';
+  const t={id:res.id,link:res.link||'',phone,purpose,name:$('#aName').value.trim(),role:authRole,add:wantAdd,till:Date.now()+15*6e4};
+  if(res.mode=='open')return finishCode(t,'');
   store.set('tg',t);$('#fCode').reset();openCode(t)}
-$('#cBack').onclick=()=>{const t=store.get('tg',null);dropCode();setAuthMode(t?.purpose||'up')};
+$('#cBack').onclick=()=>{const t=store.get('tg',null);dropCode();newPass='';setAuthMode(t?.purpose||'up')};
 $('#fCode').onsubmit=async e=>{
   e.preventDefault();const t=store.get('tg',null);if(!t||t.till<Date.now()){dropCode();setAuthMode('up');toast(TG_ERR.expired);return}
-  const password=$('#cPass').value;$('#cSend').disabled=true;
-  const res=await tgCall({action:'finish',id:t.id,code:$('#cCode').value.replace(/\D/g,''),password,name:t.name,role:t.role});
-  if(res.error){$('#cSend').disabled=false;toast(tgMsg(res.error));if(['expired','attempts','exists','nouser'].includes(res.error)){dropCode();setAuthMode(res.error=='exists'?'in':t.purpose)}return}
+  $('#cSend').disabled=true;await finishCode(t,$('#cCode').value.replace(/\D/g,''));$('#cSend').disabled=false;
+};
+async function finishCode(t,code){
+  const password=newPass||$('#cPass').value;
+  const res=await tgCall({action:'finish',id:t.id,code,password,name:t.name,role:t.role});
+  if(res.error){toast(tgMsg(res.error));if(['expired','attempts','exists','nouser'].includes(res.error)){dropCode();setAuthMode(res.error=='exists'?'in':t.purpose)}return}
   dropCode();authBusy=true;if(t.add)wantAdd=true;let err;
   try{({error:err}=await sb.auth.signInWithPassword({email:t.phone+'@'+PHONE_HOST,password}))}catch(x){err=x}
-  $('#cSend').disabled=false;authBusy=false;$('#fCode').reset();
-  if(err){setAuthMode('in');$('#aPhone').value='+'+t.phone;toast('Номер подтверждён, теперь войдите');return}
-  $('#dAuth').close();$('#fAuth').reset();toast(t.purpose=='reset'?'Пароль изменён':'Номер подтверждён, добро пожаловать!');
-};
+  authBusy=false;newPass='';$('#fCode').reset();
+  if(err){setAuthMode('in');$('#aPhone').value='+'+t.phone;toast('Аккаунт готов, теперь войдите');return}
+  $('#dAuth').close();$('#fAuth').reset();toast(t.purpose=='reset'?'Пароль изменён':'Добро пожаловать!');
+}
 $('#aTabs').onclick=e=>{const b=e.target.closest('[data-m]');if(b)setAuthMode(b.dataset.m)};
 $('#aRole').onclick=e=>{const b=e.target.closest('[data-r]');if(b)setRole(b.dataset.r)};
 $('#aAlt').onclick=()=>setMail(!byMail);
