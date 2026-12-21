@@ -12,6 +12,13 @@ language sql stable security definer set search_path = public as $$
   select exists(select 1 from public.admins where user_id = auth.uid());
 $$;
 
+-- Тип аккаунта: 'org' = организатор, иначе гость и волонтёр. Выбирается при регистрации.
+create or replace function public.is_organizer() returns boolean
+language sql stable security definer set search_path = '' as $$
+  select coalesce((select raw_user_meta_data->>'role' = 'org' from auth.users where id = auth.uid()), false);
+$$;
+grant execute on function public.is_organizer() to authenticated;
+
 -- События (и заявки на проверку: status = 'pending')
 create table if not exists public.events (
   id uuid primary key default gen_random_uuid(),
@@ -43,7 +50,7 @@ create policy "events read" on public.events for select
 
 drop policy if exists "events submit" on public.events;
 create policy "events submit" on public.events for insert to authenticated
-  with check (owner = auth.uid() and (status = 'pending' or public.is_admin()));
+  with check (owner = auth.uid() and (public.is_admin() or (status = 'pending' and public.is_organizer())));
 
 drop policy if exists "events moderate" on public.events;
 create policy "events moderate" on public.events for update to authenticated
@@ -127,3 +134,5 @@ where not exists (select 1 from public.events where contact = 'пример');
 -- СДЕЛАТЬ СЕБЯ АДМИНОМ (после того как зарегистрируетесь на сайте).
 -- Впишите свою почту и запустите только эту строку:
 -- insert into public.admins (user_id) select id from auth.users where email = 'ваша@почта.com';
+-- Если регистрировались по номеру телефона (цифры с кодом страны, без плюса):
+-- insert into public.admins (user_id) select id from auth.users where email = '996700123456@hr26tg7w4g-ops.github.io';
