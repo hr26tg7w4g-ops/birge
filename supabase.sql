@@ -146,6 +146,7 @@ create table if not exists public.phone_codes (
   chat_id bigint,
   code_hash text,
   attempts int not null default 0,
+  open boolean not null default false, -- регистрация без кода, пока Gateway не включён
   ip text,
   created_at timestamptz not null default now(),
   expires_at timestamptz not null
