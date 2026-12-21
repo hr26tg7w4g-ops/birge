@@ -579,8 +579,8 @@ footer{border-top:3px solid var(--ol)}
       <button type="button" id="aForgot" hidden style="border:0;background:none;color:var(--mut);text-decoration:underline;min-height:44px">Забыли пароль?</button>
     </form>
     <form id="fCode" hidden style="grid-template-columns:minmax(0,1fr)">
-      <div><b>1. Получите код в Telegram</b><p style="margin:4px 0 10px;color:var(--mut)">Номер <span id="cPhone"></span>. Откройте бота, нажмите «Запустить», затем «Поделиться номером».</p>
-      <a class="btn" id="cLink" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none">Открыть Telegram</a></div>
+      <div><b>1. Получите код в Telegram</b><p style="margin:4px 0 10px;color:var(--mut)">Код сам не придёт, его нужно взять у бота. Откройте бота, нажмите <b>«Запустить»</b>, затем <b>«Поделиться номером»</b>. Номер: <span id="cPhone"></span>.</p>
+      <a class="btn" id="cLink" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none">Открыть бота в Telegram</a></div>
       <label><b>2. Введите код из бота</b><input id="cCode" inputmode="numeric" autocomplete="one-time-code" required maxlength="9" placeholder="000000"></label>
       <label><b id="cPassT">3. Придумайте пароль</b><input id="cPass" type="password" required minlength="6" maxlength="72" autocomplete="new-password"></label>
       <button class="btn g" id="cSend">Готово</button>
@@ -976,7 +976,7 @@ function openAuth(msg,mode='in',role='guest'){$('#aMsg').textContent=msg||'За�
 function setAuthMode(m){authMode=m;const up=m=='up',login=m=='in';setMail(false);showCode(false);
   $$('#aTabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m==m));$('#aNameL').hidden=!up;$('#aRoleL').hidden=!up;$('#aName').required=up;
   $('#aPassL').hidden=!login;$('#aPass').required=login;$('#aAlt').hidden=!login;$('#aForgot').hidden=!login;
-  $('#aSend').textContent=login?'Войти':'Получить код в Telegram'}
+  $('#aSend').textContent=login?'Войти':'Получить код'}
 // подтверждение номера через Telegram-бота; пароль не сохраняем, только номер заявки
 function resumeCode(){const t=store.get('tg',null);if(!t)return false;if(t.till<Date.now()){dropCode();return false}setAuthMode(t.purpose);openCode(t);return true}
 const showCode=on=>{$('#fAuth').hidden=on;$('#fCode').hidden=!on;$('#aTabs').hidden=on};

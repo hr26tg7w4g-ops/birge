@@ -53,27 +53,26 @@ async function onUpdate(u: any) {
   const say = (text: string, extra = {}) => tg('sendMessage', { chat_id: m.chat.id, text, ...extra });
   const now = new Date().toISOString();
 
-  if (typeof m.text === 'string' && m.text.startsWith('/start')) {
-    const nonce = m.text.split(' ')[1] ?? '';
-    if (!/^[a-f0-9]{32}$/.test(nonce)) {
-      return say(`Это бот Birge, он подтверждает номер телефона. Начните регистрацию на сайте: https://${HOST}/birge/`);
+  if (!m.contact) {
+    const nonce = String(m.text ?? '').split(' ')[1] ?? '';
+    if (/^[a-f0-9]{32}$/.test(nonce)) {
+      await db.from('phone_codes').update({ chat_id: m.from.id })
+        .eq('nonce', nonce).gt('expires_at', now).or(`chat_id.is.null,chat_id.eq.${m.from.id}`);
     }
-    const { data } = await db.from('phone_codes').update({ chat_id: m.from.id })
-      .eq('nonce', nonce).gt('expires_at', now).or(`chat_id.is.null,chat_id.eq.${m.from.id}`).select('id');
-    if (!data?.length) return say('Ссылка устарела. Вернитесь на сайт Birge и начните заново.');
-    return say('Нажмите кнопку «Поделиться номером» внизу. Мы сверим его с номером на сайте и пришлём код.', {
-      reply_markup: { keyboard: [[{ text: 'Поделиться номером', request_contact: true }]], resize_keyboard: true, one_time_keyboard: true },
+    return say('Чтобы получить код для Birge, нажмите кнопку «Поделиться номером» внизу 👇\n\nСначала введите свой номер на сайте: https://' + HOST + '/birge/', {
+      reply_markup: { keyboard: [[{ text: '📱 Поделиться номером', request_contact: true }]], resize_keyboard: true, is_persistent: true },
+      link_preview_options: { is_disabled: true },
     });
   }
 
-  if (m.contact) {
+  {
     if (m.contact.user_id !== m.from.id) return say('Это чужой контакт. Нажмите кнопку «Поделиться номером».');
-    const { data: row } = await db.from('phone_codes').select('id, phone').eq('chat_id', m.from.id)
-      .gt('expires_at', now).order('created_at', { ascending: false }).limit(1).maybeSingle();
-    if (!row) return say('Заявка устарела. Вернитесь на сайт Birge и начните заново.');
-    if (String(m.contact.phone_number).replace(/\D/g, '') !== row.phone) {
-      return say('На сайте указан другой номер. Вернитесь на сайт и введите номер, к которому привязан ваш Telegram.');
-    }
+    // Telegram подтверждает, что номер принадлежит отправителю, поэтому заявку ищем по номеру
+    const own = String(m.contact.phone_number).replace(/\D/g, '');
+    const { data: rows } = await db.from('phone_codes').select('id, chat_id').eq('phone', own)
+      .gt('expires_at', now).order('created_at', { ascending: false }).limit(20);
+    const row = rows?.find((x) => x.chat_id === m.from.id) ?? rows?.[0];
+    if (!row) return say(`На сайте нет заявки на номер +${own}. Введите на сайте Birge именно этот номер, нажмите «Получить код», потом снова поделитесь номером здесь.`);
     const code = String(crypto.getRandomValues(new Uint32Array(1))[0] % 1000000).padStart(6, '0');
     const { error } = await db.from('phone_codes').update({ code_hash: await sha(row.id + ':' + code) }).eq('id', row.id);
     if (error) { console.error(error); return say('Ошибка на нашей стороне. Нажмите кнопку ещё раз.'); }
