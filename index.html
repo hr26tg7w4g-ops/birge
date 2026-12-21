@@ -342,6 +342,16 @@ footer{border-top:3px solid var(--ol)}
 @media(prefers-reduced-motion:no-preference){.inst{animation:up .4s cubic-bezier(.3,1.4,.5,1)}@keyframes up{from{translate:0 120%}}}
 @media(display-mode:standalone){.inst{display:none!important}header{padding-top:env(safe-area-inset-top)}}
 [hidden]{display:none!important}
+.price{display:inline-block;align-self:flex-start;margin-top:6px;padding:2px 10px;border-radius:99px;font-size:14px;font-weight:800;background:#e3f1ec;color:#0b4f4a}
+.price.paid{background:#f2a33a;color:#2a1a00}
+.paybox{margin-top:18px;padding:16px;border:2px solid var(--line);border-radius:16px;background:#fff;color:#16302c;text-align:left}
+.paybox h3{margin:0 0 8px}
+.paybox b{display:inline;font-size:inherit}
+.payrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line)}
+.payrow>div{flex:1 1 170px;min-width:0;overflow-wrap:anywhere}
+.payrow .num{font-weight:800;font-size:18px}
+.payrow .btn{flex:none}
+.pmrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:10px;align-items:end;padding:12px 0;border-top:1px solid var(--line)}
 </style>
 </head>
 <body>
@@ -407,6 +417,7 @@ footer{border-top:3px solid var(--ol)}
     <div class="chips" id="kinds"><button class="chip" data-k="all" aria-pressed="true">Все</button><button class="chip" data-k="vol" aria-pressed="false">Волонтёрство</button><button class="chip" data-k="fun" aria-pressed="false">Досуг</button></div>
     <select id="city" aria-label="Город"></select>
     <select id="topic" aria-label="Тема"></select>
+    <select id="priceF" aria-label="Цена"><option value="">Любая цена</option><option value="free">Бесплатные</option><option value="paid">Платные</option></select>
   </div>
   <div class="kpis"><div><b id="kN">0</b><span>событий впереди</span></div><div><b id="kV">0</b><span>мест для волонтёров</span></div><div><b id="kC">0</b><span>городов</span></div></div>
 </div>
@@ -517,6 +528,16 @@ footer{border-top:3px solid var(--ol)}
       <label>Контакт для связи<input id="fContact" required maxlength="80" placeholder="Telegram, Instagram или телефон"></label>
       <label class="f">Описание<textarea id="fDesc" required maxlength="1000" placeholder="Что будет, для кого, программа"></textarea></label>
       <label id="fCapL">Мест для участников (0 — без ограничений)<input id="fCap" type="number" min="0" max="5000" value="0"></label>
+      <div class="f" id="fPayBox">
+        <h3>Вход</h3>
+        <div class="seg" id="fPaid"><button type="button" data-v="0" aria-pressed="true">Бесплатно</button><button type="button" data-v="1" aria-pressed="false">Платно</button></div>
+        <div id="fPayIn" hidden>
+          <label style="margin-top:12px">Цена с человека, сом<input id="fPrice" type="number" inputmode="numeric" min="1" max="1000000" step="1" placeholder="300"></label>
+          <p class="note" style="margin:12px 0">Куда вам переводить деньги. Реквизиты увидят только записавшиеся и команда Birge. После отправки поменять их можно только через команду Birge.</p>
+          <div id="fPm"></div>
+          <button type="button" class="btn o" id="fPmAdd">+ Ещё банк</button>
+        </div>
+      </div>
       <fieldset id="fVol">
         <h3>Для волонтёров</h3>
         <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px">
@@ -545,6 +566,7 @@ footer{border-top:3px solid var(--ol)}
       <p id="eDesc" style="margin:0;white-space:pre-line"></p>
       <div class="vbox" id="eVol" hidden></div>
       <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:18px"><button class="btn g" id="eReg"></button><span id="eCnt" style="color:var(--mut)"></span></div>
+      <div class="paybox" hidden></div>
     </div>
     <form id="fReg" hidden>
       <h3 style="margin-top:0" id="rH">Регистрация</h3>
@@ -559,6 +581,7 @@ footer{border-top:3px solid var(--ol)}
     </form>
     <div class="ok" id="rOk" hidden><b>Вы зарегистрированы!</b>Событие добавлено в ваш календарь.
       <div class="ticket"><div id="tT" style="font-weight:900;font-size:18px"></div><div id="tW" style="color:#cfe6e0;margin:4px 0 10px"></div><div style="font-size:13px;color:#cfe6e0">Код участника</div><div class="code" id="tC"></div></div>
+      <div class="paybox" hidden></div>
       <div style="margin-top:16px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><a class="btn o" id="tG" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center">В Google Календарь</a><button class="btn g" data-close>Готово</button></div></div>
   </div>
 </dialog>
@@ -637,7 +660,7 @@ const DEMO=[
 ].map((r,i)=>({id:'demo'+i,title:r[0],kind:r[1],topic:r[2],city:r[3],date:add(r[4]),time:r[5],place:r[6],desc:r[7],need:r[8],org:r[9],contact:'пример',vol:r[10]||null,cap:0,q:'',plan:'once'}));
 
 const S={events:[],subs:[],own:[],ownReady:false,reviewed:[],joins:{},regs:{},allRegs:{},me:null,admin:false,db:null,assets:null,live:false,
- kind:'all',city:'',topic:'',q:'',day:'',m:new Date(),mm:new Date(),seen:new Set()};
+ kind:'all',city:'',topic:'',price:'',pay:{},q:'',day:'',m:new Date(),mm:new Date(),seen:new Set()};
 S.m.setDate(1);S.mm.setDate(1);
 
 const opts=(a,first)=>(first?`<option value="">${first}</option>`:'')+a.map(x=>`<option>${esc(x)}</option>`).join('');
@@ -655,10 +678,16 @@ const count=id=>S.live?(S.counts[id]||0):Object.values(S.joins).filter(a=>Array.
 const myIds=()=>Object.keys(S.regs);
 const isMine=id=>!!S.regs[id];
 const upcoming=()=>S.events.filter(e=>e.date>=TODAY).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
-const match=e=>{const q=S.q.toLowerCase();return(S.kind=='all'||e.kind==S.kind)&&(!S.city||e.city==S.city)&&(!S.topic||e.topic==S.topic)&&(!q||(e.title+' '+e.desc+' '+e.org+' '+e.city+' '+e.topic).toLowerCase().includes(q))};
+const match=e=>{const q=S.q.toLowerCase();return(S.kind=='all'||e.kind==S.kind)&&(!S.city||e.city==S.city)&&(!S.topic||e.topic==S.topic)&&(!S.price||(S.price=='paid')==isPaid(e))&&(!q||(e.title+' '+e.desc+' '+e.org+' '+e.city+' '+e.topic).toLowerCase().includes(q))};
 const filtered=()=>upcoming().filter(e=>match(e)&&(!S.day||e.date==S.day));
 const when=e=>{const d=parse(e.date);return `${WD[d.getDay()]}, ${d.getDate()} ${MONG[d.getMonth()]} · ${e.time}`};
 const longDate=s=>{const d=parse(s);return `${d.getDate()} ${MONG[d.getMonth()]}, ${WDL[d.getDay()]}`};
+const isPaid=e=>+e.price>0;
+const som=e=>isPaid(e)?String(+e.price).replace(/\B(?=(\d{3})+$)/g,' ')+' сом':'Бесплатно';
+const priceTag=e=>`<span class="price${isPaid(e)?' paid':''}">${som(e)}</span>`;
+const payOf=e=>{const m=S.pay[e.id]||e.pay;return Array.isArray(m)?m:[]};
+const payRows=e=>payOf(e).map(m=>`${m.bank}: ${m.num}, ${m.name}`).join(' · ');
+const PAYST={none:'Не оплачено',sent:'Отметил перевод',paid:'Оплачено'};
 const limit=e=>e.kind=='vol'?(+e.need||0):(+e.cap||0);
 const posterSrc=e=>{const p=e.poster;if(!p)return'';if(/^data:image\/(png|jpe?g|webp|gif);base64,/.test(p))return p;if(/^https:\/\/[\w.-]+\.supabase\.co\//.test(p))return p;if(/^img\/[\w-]+\.(svg|png|jpe?g|webp)$/.test(p))return p;return''};
 
@@ -690,8 +719,8 @@ function card(e,i){
   const d=parse(e.date),n=count(e.id),lim=limit(e),fresh=!S.seen.has(e.id);S.seen.add(e.id);
   return `<div class="ev${fresh?' in':''}" style="animation-delay:${Math.min(i,8)*60}ms" role="button" tabindex="0" data-id="${esc(e.id)}">
    <div class="pos">${poster(e)}<div class="badge"><b>${d.getDate()}</b><small>${MONS[d.getMonth()]}</small></div><span class="kind ${e.kind=='vol'?'vol':'fun'}">${e.kind=='vol'?'Волонтёрство':'Досуг'}</span>${isMine(e.id)?'<span class="mineflag">Вы записаны ✓</span>':''}</div>
-   <div class="evb"><h3>${esc(e.title)}</h3><div class="meta">${esc(e.city)} · ${WD[d.getDay()]}, ${esc(e.time)} · ${esc(e.topic)}</div>
-   ${lim?`<div class="barl"><span>${e.kind=='vol'?'Волонтёры':'Места'}</span><span>${n} из ${lim}</span></div><div class="bar"><i data-w="${Math.min(100,n/lim*100)}"></i></div>`:`<div class="barl" style="margin-top:auto"><span>Вход свободный</span><span>${n?'Идут: '+n:''}</span></div>`}</div></div>`;
+   <div class="evb"><h3>${esc(e.title)}</h3><div class="meta">${esc(e.city)} · ${WD[d.getDay()]}, ${esc(e.time)} · ${esc(e.topic)}</div>${priceTag(e)}
+   ${lim?`<div class="barl"><span>${e.kind=='vol'?'Волонтёры':'Места'}</span><span>${n} из ${lim}</span></div><div class="bar"><i data-w="${Math.min(100,n/lim*100)}"></i></div>`:`<div class="barl" style="margin-top:auto"><span>Без лимита мест</span><span>${n?'Идут: '+n:''}</span></div>`}</div></div>`;
 }
 function animBars(root){requestAnimationFrame(()=>requestAnimationFrame(()=>root.querySelectorAll('.bar i').forEach(b=>b.style.width=b.dataset.w+'%')))}
 function renderList(){
@@ -707,7 +736,7 @@ function renderMy(){
   const byDay={};evs.forEach(e=>(byDay[e.date]??=[]).push('mine'));
   $('#mmon').textContent=monTitle(S.mm);$('#mgrid').innerHTML=calHTML(S.mm,byDay,'');
   $('#tickets').innerHTML=evs.length?evs.map(e=>{const r=S.regs[e.id]||{};return `<div class="tk${e.date<TODAY?' past':''}" data-id="${esc(e.id)}" role="button" tabindex="0"><div class="pos">${poster(e)}</div>
-    <div><b style="font-size:17px">${esc(e.title)}</b><div class="meta">${esc(when(e))} · ${esc(e.city)}</div><span class="code">${esc(r.code||'')}</span></div>
+    <div><b style="font-size:17px">${esc(e.title)}</b><div class="meta">${esc(when(e))} · ${esc(e.city)}</div><span class="code">${esc(r.code||'')}</span>${isPaid(e)?` <span class="pill">${r.pay=='paid'?'Оплачено ✓':r.pay=='sent'?'Ждём подтверждения оплаты':'К оплате: '+som(e)}</span>`:''}</div>
     <a href="${gcal(e)}" target="_blank" rel="noopener">+ Google</a></div>`}).join('')
    :`<div class="empty" style="background:var(--card)"><b>Вы пока никуда не записаны</b>Выберите событие в календаре и нажмите «Зарегистрироваться». Оно появится здесь с вашим кодом участника.<div style="margin-top:14px"><a class="btn g" href="#list" style="text-decoration:none;display:inline-block">К календарю</a></div></div>`;
 }
@@ -718,23 +747,29 @@ const STAT={pending:'На проверке',approved:'Опубликован',re
 function renderOrg(){
   const mine=S.mine||[],show=!!(S.live&&S.me&&(S.org||mine.length));
   $('#org').hidden=!show;$('#orgLink').hidden=!show;if(!show)return;
+  const opened=$$('#orgList details[open]').map(d=>d.dataset.ev);
   $('#orgList').innerHTML=mine.length?mine.map(e=>{
     const rs=Object.values(S.allRegs||{}).map(u=>u[e.id]).filter(Boolean),lim=limit(e);
     return `<div class="si"><div class="pos">${poster(e)}</div><div><b style="font-size:18px">${esc(e.title)}</b>
-     <div><span class="pill">${STAT[e.status]||''}</span><span class="pill">Записались: ${rs.length}${lim?' из '+lim:''}</span></div>
+     <div><span class="pill">${STAT[e.status]||''}</span><span class="pill">Записались: ${rs.length}${lim?' из '+lim:''}</span><span class="pill">${som(e)}</span>${isPaid(e)?`<span class="pill">Оплатили: ${rs.filter(x=>x.pay=='paid').length}</span>`:''}</div>
+     ${isPaid(e)?`<div class="meta">Куда платят: ${esc(payRows(e))||'не указано'}</div>`:''}
      <div class="meta">${esc(e.city)} · ${esc(when(e))} · ${esc(e.place)}</div>
-     ${rs.length?`<details style="margin-top:8px"><summary style="cursor:pointer;font-weight:700;min-height:32px">Кто записался</summary>${rs.map(x=>`<div style="padding:8px 0;border-top:1px solid var(--line);overflow-wrap:anywhere"><b>${esc(x.name)}</b>${x.age?', '+esc(x.age):''} · ${esc(x.contact)} · ${esc(x.code)}${x.exp?`<div class="meta">Опыт: ${esc(x.exp)}</div>`:''}${x.ans?`<div class="meta">Ответ: ${esc(x.ans)}</div>`:''}</div>`).join('')}</details>`:''}</div></div>`}).join('')
+     ${rs.length?`<details style="margin-top:8px" data-ev="${esc(e.id)}"${opened.includes(e.id)?' open':''}><summary style="cursor:pointer;font-weight:700;min-height:32px">Кто записался</summary>${rs.map(x=>`<div style="padding:8px 0;border-top:1px solid var(--line);overflow-wrap:anywhere"><b>${esc(x.name)}</b>${x.age?', '+esc(x.age):''} · ${esc(x.contact)} · ${esc(x.code)}${x.exp?`<div class="meta">Опыт: ${esc(x.exp)}</div>`:''}${x.ans?`<div class="meta">Ответ: ${esc(x.ans)}</div>`:''}${isPaid(e)?`<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:6px"><span class="pill">${PAYST[x.pay]||PAYST.none}</span>${x.pay!='paid'?`<button class="btn g" data-pay="1" data-e="${esc(e.id)}" data-u="${esc(x.uid)}">Деньги пришли</button>`:''}${x.pay=='sent'||x.pay=='paid'?`<button class="btn o" data-pay="0" data-e="${esc(e.id)}" data-u="${esc(x.uid)}">${x.pay=='paid'?'Снять отметку':'Не пришли'}</button>`:''}</div>`:''}</div>`).join('')}</details>`:''}</div></div>`}).join('')
    :`<div class="empty"><b>У вас пока нет ивентов</b>Добавьте первый, команда Birge его проверит.<div style="margin-top:14px"><button class="btn g" data-add>+ Добавить ивент</button></div></div>`;
 }
-$('#orgList').onclick=e=>{if(e.target.closest('[data-add]'))openAdd()};
+$('#orgList').onclick=async e=>{if(e.target.closest('[data-add]'))return openAdd();
+  const b=e.target.closest('[data-pay]');if(!b)return;const ok=b.dataset.pay=='1';b.disabled=true;
+  try{const{data,error}=await sb.rpc('pay_mark',{ev:b.dataset.e,usr:b.dataset.u,ok});if(error||!data)throw error;await load();toast(ok?'Оплата подтверждена':'Отметка снята')}
+  catch{b.disabled=false;toast('Не получилось, попробуйте ещё раз')}};
 
 function renderSubs(){
   $('#mod').hidden=!S.admin;$('#modLink').hidden=!S.admin;if(!S.admin)return;
   $('#subCnt').textContent=S.subs.length?'· '+S.subs.length:'';
   $('#subs').innerHTML=S.subs.length?S.subs.map(s=>`<div class="si"><div class="pos">${poster(s)}</div><div>
-   <b style="font-size:18px">${esc(s.title)}</b><div><span class="pill">${s.plan=='sub'?'Подписка':'Разово'}</span><span class="pill">${s.kind=='vol'?'Волонтёрство':'Досуг'} · ${esc(s.topic)}</span></div>
+   <b style="font-size:18px">${esc(s.title)}</b><div><span class="pill">${s.plan=='sub'?'Подписка':'Разово'}</span><span class="pill">${s.kind=='vol'?'Волонтёрство':'Досуг'} · ${esc(s.topic)}</span><span class="pill">${som(s)}</span></div>
    <div class="meta">${esc(s.city)} · ${esc(when(s))} · ${esc(s.place)}</div><div style="margin-top:6px">${esc(s.desc)}</div>
    ${s.vol?`<div class="meta" style="margin-top:6px">Волонтёров: ${+s.need||0} · от ${+s.vol.age||0} лет · ${esc(s.vol.crit)}</div>`:''}
+   ${isPaid(s)?`<div class="meta">Реквизиты: ${esc(payRows(s))||'не указаны'}</div>`:''}
    <div class="meta">Организатор: ${esc(s.org)} · ${esc(s.contact)}</div>
    <div class="acts"><button class="btn g" data-ok="${esc(s.id)}">Опубликовать</button><button class="btn r" data-no="${esc(s.id)}">Отклонить</button></div></div></div>`).join('')
    :`<div class="empty" style="margin-top:14px"><b>Очередь пуста</b>Все присланные ивенты проверены.</div>`;
@@ -745,7 +780,7 @@ function renderSubs(){
 }
 const regsFor=id=>Object.values(S.allRegs).map(r=>r[id]).filter(Boolean);
 function renderRegs(){const id=$('#regEv').value,rs=regsFor(id),e=S.events.find(x=>x.id==id);
-  $('#regList').innerHTML=rs.length?`<div class="scroll"><table class="rlist"><thead><tr><th>Имя</th><th>Контакт</th><th>Возраст</th><th>Код</th><th>Ответы</th></tr></thead><tbody>${rs.map(r=>`<tr><td>${esc(r.name)}</td><td>${esc(r.contact)}</td><td>${esc(r.age)}</td><td><span class="code">${esc(r.code)}</span></td><td>${esc([r.exp,r.ans&&(e?.q?e.q+': ':'')+r.ans].filter(Boolean).join(' · '))}</td></tr>`).join('')}</tbody></table></div>`
+  $('#regList').innerHTML=rs.length?`<div class="scroll"><table class="rlist"><thead><tr><th>Имя</th><th>Контакт</th><th>Возраст</th><th>Код</th>${e&&isPaid(e)?'<th>Оплата</th>':''}<th>Ответы</th></tr></thead><tbody>${rs.map(r=>`<tr><td>${esc(r.name)}</td><td>${esc(r.contact)}</td><td>${esc(r.age)}</td><td><span class="code">${esc(r.code)}</span></td>${e&&isPaid(e)?`<td>${PAYST[r.pay]||PAYST.none}</td>`:''}<td>${esc([r.exp,r.ans&&(e?.q?e.q+': ':'')+r.ans].filter(Boolean).join(' · '))}</td></tr>`).join('')}</tbody></table></div>`
    :`<div class="empty" style="margin-top:12px"><b>Пока никто не записался</b></div>`}
 // featured banner: upcoming events with an uploaded poster
 let fIdx=0,fTimer=null,fKey='';
@@ -780,7 +815,7 @@ function openEv(id){
   $('#eTag').textContent=(e.kind=='vol'?'Волонтёрство':'Досуг')+' · '+e.topic;$('#eTitle').textContent=e.title;
   const src=posterSrc(e);$('#ePos').innerHTML=src?`<img src="${esc(src)}" alt="Постер: ${esc(e.title)}">`:art(e);
   const lim=limit(e);
-  const rows=[['Когда',when(e)],['Город',e.city],['Место',e.place],[e.kind=='vol'?'Волонтёры':'Места',lim?`${count(e.id)} из ${lim}`:'без ограничений'],['Организатор',e.org],['Контакт',e.contact]];
+  const rows=[['Когда',when(e)],['Город',e.city],['Место',e.place],[e.kind=='vol'?'Волонтёры':'Места',lim?`${count(e.id)} из ${lim}`:'без ограничений'],['Цена',som(e)],['Организатор',e.org],['Контакт',e.contact]];
   $('#eInfo').innerHTML=rows.map(r=>`<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join('');
   $('#eDesc').textContent=e.desc;
   const v=e.vol;$('#eVol').hidden=!(e.kind=='vol'&&v);
@@ -790,7 +825,26 @@ function openEv(id){
   showView('view');updReg();$('#dEv').showModal();$('#dEv').scrollTop=0;
 }
 function showView(w){$('#eView').hidden=w!='view';$('#fReg').hidden=w!='form';$('#rOk').hidden=w!='ok';$('#ePos').hidden=w!='view'}
-function updReg(){if(!cur)return;const e=S.events.find(x=>x.id==cur);if(!e)return;const on=isMine(cur),n=count(cur),lim=limit(e),full=lim&&n>=lim&&!on,past=e.date<TODAY;
+function renderPay(e){
+  const g=S.regs[e.id],show=isPaid(e)&&!!g,rows=payOf(e);
+  $$('.paybox').forEach(b=>{b.hidden=!show;if(!show){b.innerHTML='';return}
+    if(g.pay=='paid'){b.innerHTML=`<h3>Оплата подтверждена ✓</h3>${som(e)}, ждём вас на событии.`;return}
+    b.innerHTML=`<h3>К оплате: ${som(e)}</h3>`+(rows.length?rows.map((m,i)=>`<div class="payrow"><div>${esc(m.bank)}<div class="num">${esc(m.num)}</div>Получатель: ${esc(m.name)}</div><button type="button" class="btn o" data-copy="${i}">Скопировать</button></div>`).join('')
+        :`<div class="payrow"><div>Реквизиты уточните у организатора: ${esc(e.contact)}</div></div>`)
+      +`<p style="margin:10px 0">В комментарии к переводу укажите код <b>${esc(g.code)}</b>. Деньги идут напрямую организатору, Birge их не принимает. Возврат тоже делает организатор.</p>`
+      +(g.pay=='sent'?'<b>Вы отметили перевод. Ждём, когда организатор его подтвердит.</b>':'<button type="button" class="btn g" data-paid>Я оплатил</button>')});
+}
+$('#dEv').addEventListener('click',async ev=>{
+  const c=ev.target.closest('[data-copy]'),p=ev.target.closest('[data-paid]');if(!c&&!p)return;
+  const id=cur,e=S.events.find(x=>x.id==id);if(!e)return;
+  if(c){try{await navigator.clipboard.writeText(payOf(e)[+c.dataset.copy].num);toast('Номер скопирован')}catch{toast('Скопируйте номер вручную')}return}
+  p.disabled=true;
+  try{if(S.live){const{error}=await sb.rpc('pay_sent',{ev:id});if(error)throw error;await load()}
+    else{S.regs[id].pay='sent';store.set('regs',S.regs);render();updReg()}
+    toast('Отметили, организатор проверит перевод')}
+  catch{p.disabled=false;toast('Не получилось, попробуйте ещё раз')}
+});
+function updReg(){if(!cur)return;const e=S.events.find(x=>x.id==cur);if(!e)return;renderPay(e);const on=isMine(cur),n=count(cur),lim=limit(e),full=lim&&n>=lim&&!on,past=e.date<TODAY;
   const b=$('#eReg');b.disabled=full||past;b.className='btn '+(on?'o':'g');
   b.textContent=past?'Событие прошло':on?'Вы записаны · отменить':full?'Мест нет':e.kind=='vol'?'Стать волонтёром':'Зарегистрироваться';
   $('#eCnt').textContent=on?'Код: '+(S.regs[cur]?.code||''):n?`Уже записались: ${n}`:'Будьте первым'}
@@ -833,12 +887,15 @@ async function saveReg(id,r){
   else{store.set('regs',regs);S.allRegs.local=regs}
   updReg();
 }
-async function cancelReg(id){try{await saveReg(id,null);toast('Регистрация отменена')}catch{toast('Не удалось отменить')}}
+async function cancelReg(id){
+  if((S.regs[id]?.pay||'none')!='none'){toast('Вы уже отметили оплату. Для отмены и возврата напишите организатору');return}
+  try{await saveReg(id,null);toast(isMine(id)?'Не удалось отменить':'Регистрация отменена')}catch{toast('Не удалось отменить')}}
 
 // filters & navigation
 $('#kinds').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;S.kind=b.dataset.k;$$('#kinds .chip').forEach(x=>x.setAttribute('aria-pressed',x==b));render()};
 $('#city').onchange=e=>{S.city=e.target.value;render()};
 $('#topic').onchange=e=>{S.topic=e.target.value;render()};
+$('#priceF').onchange=e=>{S.price=e.target.value;render()};
 $('#q').oninput=e=>{S.q=e.target.value.trim();render()};
 $$('[data-nav]').forEach(b=>b.onclick=()=>{const m=b.dataset.cal=='my'?S.mm:S.m;m.setMonth(m.getMonth()+ +b.dataset.nav);b.dataset.cal=='my'?renderMy():renderCal()});
 $('#grid').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;S.day=S.day==b.dataset.d?'':b.dataset.d;render();if(S.day&&innerWidth<900)$('#lt').scrollIntoView({behavior:'smooth'})};
@@ -854,7 +911,19 @@ $('#regEv').onchange=renderRegs;
 
 // add event form
 let fk='vol',fp='once',posterBlob=null,posterData='';
-const setKind=k=>{fk=k;$$('#fKind button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.k==k));$('#fVol').hidden=k!='vol';$('#fCapL').hidden=k=='vol'};
+const setKind=k=>{fk=k;$$('#fKind button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.k==k));$('#fVol').hidden=k!='vol';$('#fCapL').hidden=k=='vol';$('#fPayBox').hidden=k=='vol';setPaid(fpaid)};
+const BANKS=['MBank','О!Деньги','Optima Bank','Bakai Bank','Компаньон','Айыл Банк','Другой банк'];
+let fpaid=false;
+function pmRow(m={}){const n=$('#fPm').children.length;if(n>=3)return;const d=document.createElement('div');d.className='pmrow';
+  d.innerHTML=`<label>Банк<select data-f="bank">${opts(BANKS)}</select></label><label>Телефон или счёт<input data-f="num" maxlength="40" placeholder="+996 700 123 456"></label><label>Имя получателя<input data-f="name" maxlength="60" placeholder="Как в банке"></label>${n?'<button type="button" class="btn o" data-rm>Убрать</button>':''}`;
+  if(BANKS.includes(m.bank))d.querySelector('[data-f=bank]').value=m.bank;d.querySelector('[data-f=num]').value=m.num||'';d.querySelector('[data-f=name]').value=m.name||'';
+  $('#fPm').append(d);$('#fPmAdd').hidden=n>=2}
+function setPaid(on){fpaid=on;const real=on&&fk=='fun';$$('#fPaid button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.v=='1')==on));$('#fPayIn').hidden=!on;$('#fPrice').required=real;
+  if(on&&!$('#fPm').children.length){const last=(S.mine||[]).map(payOf).find(m=>m.length);(last||[{}]).forEach(pmRow)}
+  $$('#fPm input').forEach(i=>i.required=real)}
+$('#fPaid').onclick=e=>{const b=e.target.closest('[data-v]');if(b)setPaid(b.dataset.v=='1')};
+$('#fPmAdd').onclick=()=>{pmRow();setPaid(true)};
+$('#fPm').onclick=e=>{const b=e.target.closest('[data-rm]');if(b){b.closest('.pmrow').remove();$('#fPmAdd').hidden=false}};
 const setPlan=p=>{fp=p;$$('#fPlan button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.p==p))};
 let wantAdd=false;
 function openAdd(plan){
@@ -881,12 +950,15 @@ async function takePoster(f){
     $('#pv').innerHTML=`<img src="${c.toDataURL('image/jpeg',.6)}" alt="">`;$('#pvTxt').textContent=f.name+' · нажмите, чтобы заменить';
   }catch{toast('Не удалось открыть картинку')}
 }
-function resetAdd(){$('#fAdd').reset();$('#fDate').value=add(7);posterBlob=null;posterData='';$('#pv').textContent='＋';$('#pvTxt').textContent='JPG или PNG, лучше горизонтальный. Можно перетащить файл сюда.'}
+function resetAdd(){$('#fAdd').reset();$('#fPm').innerHTML='';$('#fPmAdd').hidden=false;setPaid(false);$('#fDate').value=add(7);posterBlob=null;posterData='';$('#pv').textContent='＋';$('#pvTxt').textContent='JPG или PNG, лучше горизонтальный. Можно перетащить файл сюда.'}
 $('#fAdd').onsubmit=async e=>{
   e.preventDefault();const v=id=>$(id).value.trim();
   const s={title:v('#fTitle'),kind:fk,topic:v('#fTopic'),city:v('#fCity'),date:v('#fDate'),time:v('#fTime'),place:v('#fPlace'),desc:v('#fDesc'),org:v('#fOrg'),contact:v('#fContact'),
     need:fk=='vol'?Math.max(1,+v('#fNeed')||1):0,cap:fk=='fun'?Math.max(0,+v('#fCap')||0):0,q:v('#fQ'),plan:fp,created:Date.now(),poster:'',
     vol:fk=='vol'?{age:Math.max(0,+v('#fAge')||0),crit:v('#fCrit'),tasks:v('#fTasks'),bring:v('#fBring'),perks:$$('#fPerks input:checked').map(x=>x.value)}:null};
+  const paid=fpaid&&fk=='fun';s.price=paid?Math.round(+v('#fPrice')):0;
+  if(paid){s.pay=$$('#fPm .pmrow').map(d=>Object.fromEntries(['bank','num','name'].map(k=>[k,d.querySelector(`[data-f=${k}]`).value.trim()])));
+    if(!s.pay.length||s.pay.some(m=>m.num.replace(/\D/g,'').length<6||!m.name)){toast('Проверьте номер и имя получателя');return}}
   const id='e'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   $('#fSend').disabled=true;$('#fSend').textContent='Отправляем…';
   try{
@@ -894,7 +966,7 @@ $('#fAdd').onsubmit=async e=>{
       if(!S.me){$('#dAdd').close();openAuth('Войдите, чтобы добавить ивент');throw 'auth'}
       if(posterBlob){const path=S.me+'/'+id+'.jpg',up=await sb.storage.from('posters').upload(path,posterBlob,{contentType:'image/jpeg'});
         if(up.error)throw 'poster';s.poster=sb.storage.from('posters').getPublicUrl(path).data.publicUrl}
-      const {error}=await sb.from('events').insert(toRow(s));if(error)throw error;
+      const {error}=paid?await sb.rpc('submit_paid_event',{ev:toRow(s),pay:s.pay}):await sb.from('events').insert(toRow(s));if(error)throw error;
       await load();
     }else{s.poster=posterData;S.subs.push({id,...s});store.set('subs',S.subs)}
     $('#okTxt').textContent=fp=='sub'?'Вы выбрали подписку. Команда Birge проверит ивент и свяжется с вами насчёт оплаты.':'Команда Birge проверит ивент и свяжется с вами насчёт оплаты разового размещения.';
@@ -932,9 +1004,9 @@ const CFG=window.BIRGE_CONFIG||{};
 const sb=CFG.url&&CFG.anonKey&&window.supabase?window.supabase.createClient(CFG.url,CFG.anonKey):null;
 S.counts={};
 const fromRow=r=>({id:r.id,title:r.title,kind:r.kind,topic:r.topic,city:r.city,date:r.date,time:r.start_time,place:r.place,desc:r.descr,org:r.org,contact:r.contact,
-  need:r.need,cap:r.cap,q:r.q||'',plan:r.plan,poster:r.poster||'',vol:r.vol,status:r.status,owner:r.owner,created:Date.parse(r.created_at)});
+  need:r.need,cap:r.cap,q:r.q||'',plan:r.plan,poster:r.poster||'',vol:r.vol,price:+r.price||0,status:r.status,owner:r.owner,created:Date.parse(r.created_at)});
 const toRow=s=>({title:s.title,kind:s.kind,topic:s.topic,city:s.city,date:s.date,start_time:s.time,place:s.place,descr:s.desc,org:s.org,contact:s.contact,
-  need:s.need,cap:s.cap,q:s.q,plan:s.plan,poster:s.poster,vol:s.vol,status:'pending',owner:S.me});
+  need:s.need,cap:s.cap,q:s.q,plan:s.plan,poster:s.poster,vol:s.vol,price:s.price||0,status:'pending',owner:S.me});
 async function load(){
   const ev=await sb.from('events').select('*').neq('status','rejected').order('date');
   if(ev.error){toast('Не удалось загрузить события');return}
@@ -942,11 +1014,12 @@ async function load(){
   S.events=rows.filter(e=>e.status=='approved');
   S.subs=S.admin?rows.filter(e=>e.status=='pending').sort((a,b)=>a.created-b.created):[];
   const c=await sb.rpc('reg_counts');S.counts={};(c.data||[]).forEach(x=>S.counts[x.event_id]=+x.n);
-  S.regs={};S.allRegs={};S.mine=[];
+  S.regs={};S.allRegs={};S.mine=[];S.pay={};
   if(S.me){
     const m=await sb.from('events').select('*').eq('owner',S.me).order('date',{ascending:false});S.mine=(m.data||[]).map(fromRow);
+    const pm=await sb.from('event_pay').select('*');(pm.data||[]).forEach(x=>S.pay[x.event_id]=x.methods);
     const r=await sb.from('regs').select('*');
-    (r.data||[]).forEach(x=>{const o={name:x.name,contact:x.contact,age:x.age,exp:x.exp,ans:x.ans,code:x.code};
+    (r.data||[]).forEach(x=>{const o={name:x.name,contact:x.contact,age:x.age,exp:x.exp,ans:x.ans,code:x.code,pay:x.pay||'none',uid:x.user_id};
       if(x.user_id==S.me)S.regs[x.event_id]=o;(S.allRegs[x.user_id]??={})[x.event_id]=o});
   }
   S.live=true;$('#mode').textContent='';render();if($('#dEv').open)updReg();
