@@ -156,7 +156,8 @@ Deno.serve(async (req) => {
     if (b.action === 'finish') return await finish(b);
     if (b.action === 'setup') { // включает приём сообщений; адрес всегда один и тот же
       const r = await tg('setWebhook', { url: `${URL_}/functions/v1/tg`, secret_token: await hookSecret(), allowed_updates: ['message'] });
-      return json({ ok: !!r.ok, bot: await username() });
+      const w = (await tg('getWebhookInfo', {})).result ?? {};
+      return json({ ok: !!r.ok, bot: await username(), waiting: w.pending_update_count ?? null, last_error: w.last_error_message ?? null, last_error_at: w.last_error_date ?? null });
     }
     return json({ error: 'action' }, 400);
   } catch (e) {
