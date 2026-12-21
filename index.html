@@ -576,8 +576,16 @@ footer{border-top:3px solid var(--ol)}
       <label>Пароль<input id="aPass" type="password" required minlength="6" autocomplete="current-password"></label>
       <button class="btn g" id="aSend">Войти</button>
       <button type="button" id="aAlt" style="border:0;background:none;color:var(--mut);text-decoration:underline;min-height:44px">Войти по почте</button>
+      <button type="button" id="aForgot" hidden style="border:0;background:none;color:var(--mut);text-decoration:underline;min-height:44px">Забыли пароль?</button>
     </form>
   </div>
+</dialog>
+<dialog id="dPass" style="width:min(440px,calc(100vw - 24px))">
+  <div class="dh"><div><h2>Новый пароль</h2></div><button class="x" data-close aria-label="Закрыть">×</button></div>
+  <div class="db"><form id="fPass" style="grid-template-columns:minmax(0,1fr)">
+    <label>Придумайте новый пароль<input id="nPass" type="password" required minlength="6" autocomplete="new-password"></label>
+    <button class="btn g" id="nSend">Сохранить пароль</button>
+  </form></div>
 </dialog>
 <dialog id="dRole" style="width:min(440px,calc(100vw - 24px))">
   <div class="dh"><div><h2>Нужен аккаунт организатора</h2></div><button class="x" data-close aria-label="Закрыть">×</button></div>
@@ -952,12 +960,27 @@ function normPhone(v){let d=v.replace(/\D/g,'');const intl=v.trim().startsWith('
   return intl&&d.length>=10&&d.length<=15?d:''}
 let authMode='in',authRole='guest',byMail=false,authBusy=false;
 const setRole=r=>{authRole=r;$$('#aRole button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.r==r));$('#aNameT').textContent=r=='org'?'Имя или название организации':'Имя'};
-function setMail(on){byMail=on;$('#aEmailL').hidden=!on;$('#aEmail').required=on;$('#aPhoneL').hidden=on;$('#aPhone').required=!on;$('#aAlt').textContent=on?'Войти по номеру телефона':'Войти по почте'}
+function setMail(on){byMail=on;$('#aEmailL').hidden=!on;$('#aEmail').required=on;$('#aPhoneL').hidden=on;$('#aPhone').required=!on;$('#aAlt').textContent=on?'Войти по номеру телефона':'Войти по почте';$('#aForgot').hidden=!on}
 function openAuth(msg,mode='in',role='guest'){$('#aMsg').textContent=msg||'Записывайтесь на события и добавляйте свои';setRole(role);setAuthMode(mode);$('#dAuth').showModal()}
 function setAuthMode(m){authMode=m;const up=m=='up';setMail(false);$$('#aTabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m==m));$('#aNameL').hidden=!up;$('#aRoleL').hidden=!up;$('#aAlt').hidden=up;$('#aName').required=up;$('#aSend').textContent=up?'Создать аккаунт':'Войти';$('#aPass').autocomplete=up?'new-password':'current-password'}
 $('#aTabs').onclick=e=>{const b=e.target.closest('[data-m]');if(b)setAuthMode(b.dataset.m)};
 $('#aRole').onclick=e=>{const b=e.target.closest('[data-r]');if(b)setRole(b.dataset.r)};
 $('#aAlt').onclick=()=>setMail(!byMail);
+// сброс пароля: только для аккаунтов с настоящей почтой
+$('#aForgot').onclick=async()=>{
+  const f=$('#aEmail');if(!f.value.trim()||!f.checkValidity()){toast('Сначала впишите свою почту');f.focus();return}
+  const b=$('#aForgot');b.disabled=true;let error;
+  try{({error}=await sb.auth.resetPasswordForEmail(f.value.trim(),{redirectTo:location.origin+location.pathname}))}catch(e){error=e}
+  b.disabled=false;
+  toast(!error?'Если такой аккаунт есть, ссылка придёт на почту. Проверьте и «Спам»':/rate limit|security purposes/i.test(error.message)?'Письмо уже отправляли недавно, попробуйте позже':'Не удалось отправить письмо');
+};
+$('#fPass').onsubmit=async e=>{
+  e.preventDefault();$('#nSend').disabled=true;let error;
+  try{({error}=await sb.auth.updateUser({password:$('#nPass').value}))}catch(x){error=x}
+  $('#nSend').disabled=false;
+  if(error){toast(/different/i.test(error.message)?'Новый пароль должен отличаться от старого':'Не получилось. Запросите ссылку ещё раз');return}
+  $('#fPass').reset();$('#dPass').close();toast('Пароль сохранён');
+};
 $('#dAuth').addEventListener('close',()=>{if(!S.me&&!authBusy)wantAdd=false});
 $('#authBtn').onclick=async()=>{if(!sb)return toast('Сайт работает в демо-режиме');if(S.me){await sb.auth.signOut();toast('Вы вышли')}else openAuth()};
 $('#beOrg').onclick=async()=>{
@@ -978,7 +1001,8 @@ $('#fAuth').onsubmit=async e=>{
 };
 if(sb){
   $('#mode').textContent='Загружаем события…';
-  sb.auth.onAuthStateChange((ev,session)=>{if(ev=='INITIAL_SESSION'||ev=='SIGNED_IN'||ev=='SIGNED_OUT')setTimeout(()=>setUser(session?.user||null))});
+  if(/error_code=/.test(location.hash)){setTimeout(()=>toast('Ссылка устарела, запросите новую'),800);history.replaceState(null,'',location.pathname)}
+  sb.auth.onAuthStateChange((ev,session)=>{if(ev=='PASSWORD_RECOVERY')setTimeout(()=>{setUser(session?.user||null);if(!$('#dPass').open)$('#dPass').showModal()});if(ev=='INITIAL_SESSION'||ev=='SIGNED_IN'||ev=='SIGNED_OUT')setTimeout(()=>setUser(session?.user||null))});
 }else demo();
 }
 </script>
